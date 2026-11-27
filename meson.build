@@ -119,6 +119,8 @@ tinysparql = dependency('tinysparql-3.0', version: '>= 3.8')
 json_glib = dependency('json-glib-1.0', version: '>= 1.6')
 icu_dep = dependency('icu-uc', version: '>=56')
 icu_i18n_dep = dependency('icu-i18n', version: '>=56')
+libarchive = dependency('libarchive', version: '>= 3.0')
+libxml = dependency('libxml-2.0', version: '>= 2.9')
 
 blueprint_cmd = find_program('blueprint-compiler', required : true, version : '>= 0.19.0')
 gi_docgen = find_program('gi-docgen', required: get_option('docs'))

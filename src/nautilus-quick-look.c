@@ -34,6 +34,7 @@
 #include "nautilus-labels.h"
 #include "nautilus-labels-ui.h"
 #include "nautilus-mime-actions.h"
+#include "nautilus-epub-preview.h"
 #include "nautilus-pdf-preview.h"
 #include "nautilus-ql-canvas.h"
 #include "nautilus-text-preview.h"
@@ -76,6 +77,7 @@ struct _NautilusQuickLook
 
     NautilusTextPreview *text;
     NautilusPdfPreview *pdf;
+    NautilusEpubPreview *epub;
 
     GtkWidget *info_image;
     GtkLabel *info_name;
@@ -399,6 +401,14 @@ update_keys_hint (NautilusQuickLook *self)
     {
         text = _("W/S zoom · Q fit · Z actual size · arrows move · N names · T marks · Enter open · Tab full screen · Space close");
     }
+    else if (g_strcmp0 (page, "epub") == 0 && nautilus_epub_preview_is_reading (self->epub))
+    {
+        text = _("↑/↓ scroll · PgUp/PgDn pages · ,/. sections · R cover · A/D previous/next · 1–5 rate · Enter open · Space close");
+    }
+    else if (g_strcmp0 (page, "epub") == 0)
+    {
+        text = _("R read · A/D previous/next · 1–5 rate · Enter open · Tab full screen · Space close");
+    }
     else if (g_strcmp0 (page, "pdf") == 0)
     {
         text = _("←/→ ↑/↓ pages · P two pages · W/S or Ctrl+scroll zoom · Q whole page · Z actual size · A/D previous/next · 1–5 rate · Enter open · Space close");
@@ -421,6 +431,7 @@ show_current (NautilusQuickLook *self)
 
     nautilus_text_preview_set_file (self->text, NULL);
     nautilus_pdf_preview_set_file (self->pdf, NULL);
+    nautilus_epub_preview_set_file (self->epub, NULL);
 
     if (file == NULL)
     {
@@ -442,6 +453,12 @@ show_current (NautilusQuickLook *self)
         else if (regular && (g_str_has_prefix (mime, "video/") || g_str_has_prefix (mime, "audio/")))
         {
             show_media (self, file, g_str_has_prefix (mime, "audio/"));
+        }
+        else if (regular && nautilus_epub_preview_handles (mime))
+        {
+            stop_media (self);
+            nautilus_epub_preview_set_file (self->epub, file);
+            gtk_stack_set_visible_child_name (self->stack, "epub");
         }
         else if (regular && nautilus_pdf_preview_handles (mime))
         {
@@ -597,6 +614,8 @@ on_key_pressed (GtkEventControllerKey *controller,
     GdkModifierType mods = state & gtk_accelerator_get_default_mod_mask ();
     gboolean on_text = g_strcmp0 (gtk_stack_get_visible_child_name (self->stack), "text") == 0;
     gboolean on_pdf = g_strcmp0 (gtk_stack_get_visible_child_name (self->stack), "pdf") == 0;
+    gboolean on_epub = g_strcmp0 (gtk_stack_get_visible_child_name (self->stack), "epub") == 0;
+    gboolean reading = on_epub && nautilus_epub_preview_is_reading (self->epub);
     guint key = gdk_keyval_to_lower (keyval);
 
     if (mods == GDK_CONTROL_MASK && key == GDK_KEY_o)
@@ -640,6 +659,29 @@ on_key_pressed (GtkEventControllerKey *controller,
         {
             step_frame (self, frames);
             return GDK_EVENT_STOP;
+        }
+    }
+
+    /* An e-book: R between the cover and the text, which scrolls. */
+    if (on_epub && mods == 0 && key == GDK_KEY_r)
+    {
+        nautilus_epub_preview_toggle_read (self->epub);
+        update_keys_hint (self);
+        return GDK_EVENT_STOP;
+    }
+    if (reading && mods == 0)
+    {
+        switch (keyval)
+        {
+            case GDK_KEY_Up: nautilus_epub_preview_scroll (self->epub, -60); return GDK_EVENT_STOP;
+            case GDK_KEY_Down: nautilus_epub_preview_scroll (self->epub, 60); return GDK_EVENT_STOP;
+            case GDK_KEY_Page_Up: nautilus_epub_preview_page (self->epub, -1); return GDK_EVENT_STOP;
+            case GDK_KEY_Page_Down: nautilus_epub_preview_page (self->epub, 1); return GDK_EVENT_STOP;
+            case GDK_KEY_Home: nautilus_epub_preview_scroll (self->epub, -G_MAXINT / 2); return GDK_EVENT_STOP;
+            case GDK_KEY_End: nautilus_epub_preview_scroll (self->epub, G_MAXINT / 2); return GDK_EVENT_STOP;
+            case GDK_KEY_comma: nautilus_epub_preview_chapter (self->epub, -1); return GDK_EVENT_STOP;
+            case GDK_KEY_period: nautilus_epub_preview_chapter (self->epub, 1); return GDK_EVENT_STOP;
+            default: break;
         }
     }
 
@@ -1012,6 +1054,7 @@ on_fade_done (NautilusQuickLook *self)
     }
     stop_media (self);
     nautilus_text_preview_set_file (self->text, NULL);
+    nautilus_epub_preview_set_file (self->epub, NULL);
     watch_files (self, FALSE);
     g_clear_object (&self->alone);
     g_clear_list (&self->files, g_object_unref);
@@ -1276,6 +1319,8 @@ nautilus_quick_look_init (NautilusQuickLook *self)
     gtk_stack_add_named (self->stack, GTK_WIDGET (self->text), "text");
     self->pdf = NAUTILUS_PDF_PREVIEW (nautilus_pdf_preview_new ());
     gtk_stack_add_named (self->stack, GTK_WIDGET (self->pdf), "pdf");
+    self->epub = NAUTILUS_EPUB_PREVIEW (nautilus_epub_preview_new ());
+    gtk_stack_add_named (self->stack, GTK_WIDGET (self->epub), "epub");
     gtk_stack_add_named (self->stack, build_info_page (self), "info");
     adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (self->stack));
     self->card = toolbar;
