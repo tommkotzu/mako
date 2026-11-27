@@ -1509,7 +1509,9 @@ show_quick_look (NautilusFilesView *view,
     set_files (quick_look, selection);
     if (in_window && !gtk_widget_get_visible (ql_window))
     {
-        gtk_window_set_transient_for (GTK_WINDOW (ql_window), GTK_WINDOW (root));
+        /* Not transient: GNOME centers a transient window over its parent,
+         * which puts Quick Look off to the side when the file window is
+         * tiled or small. A plain window is centered on the screen. */
         size_ql_window (GTK_WINDOW (root));
         gtk_window_present (GTK_WINDOW (ql_window));
     }
