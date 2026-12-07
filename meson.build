@@ -155,6 +155,13 @@ if get_option('profile') == 'Devel'
 endif
 
 application_id = 'org.gnome.Nautilus' + app_id_suffix
+# Mako keeps GNOME Files' icon, except under an app id of its own (Flathub),
+# where the icon must carry the app id and be Mako's own.
+icon_name = 'org.gnome.Nautilus'
+if get_option('app_id') != ''
+  application_id = get_option('app_id')
+  icon_name = application_id
+endif
 
 if profile == ''
   # Example: 40.0
@@ -165,6 +172,7 @@ else
 endif
 
 conf.set_quoted('APPLICATION_ID', application_id)
+conf.set_quoted('ICON_NAME', icon_name)
 conf.set_quoted('GETTEXT_PACKAGE', 'nautilus')
 conf.set_quoted('LOCALEDIR', join_paths(prefix, localedir))
 conf.set_quoted('NAME_SUFFIX', name_suffix)

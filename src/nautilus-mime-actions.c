@@ -739,7 +739,8 @@ get_activation_action (NautilusFile *file)
              * this build runs as a different application ID. */
             gboolean handles_extract = g_strcmp0 (app_id, NAUTILUS_DESKTOP_ID) == 0 ||
                                        (app_id != NULL &&
-                                        g_str_has_prefix (app_id, "org.gnome.Nautilus") &&
+                                        (g_str_has_prefix (app_id, "org.gnome.Nautilus") ||
+                                         g_str_has_prefix (app_id, APPLICATION_ID)) &&
                                         g_str_has_suffix (app_id, ".desktop"));
 
             if (handles_extract)

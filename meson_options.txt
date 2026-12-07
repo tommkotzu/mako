@@ -68,6 +68,13 @@ option(
 ###############
 
 option(
+  'app_id',
+  type: 'string',
+  value: '',
+  description: 'Mako: a different application ID (the Flathub build uses io.github.tommkotzu.Mako); it also gets its own icon',
+)
+
+option(
   'profile',
   type: 'string',
   value: '',

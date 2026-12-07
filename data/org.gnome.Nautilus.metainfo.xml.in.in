@@ -3,52 +3,60 @@
   <id>@appid@</id>
   <metadata_license>CC0-1.0</metadata_license>
   <name>Mako</name>
-  <summary>Access and organize files</summary>
+  <summary>Keyboard-first file manager with split panels</summary>
   <description>
     <p>
-      Files, also known as Nautilus, is the default file manager of the GNOME desktop.
-      It provides a  simple and integrated way of managing your files and browsing your file system.
+      Mako is a fast, keyboard-first file manager for GNOME, built on GNOME Files (Nautilus).
+      It keeps everything Files does and adds what power users miss.
     </p>
+    <ul>
+      <li>Split the window into panels, each with its own tabs</li>
+      <li>Miller columns, a tree view, and a flat view of every file below a folder</li>
+      <li>Quick Look with Space: pictures, videos, PDFs, books and text, several files at once</li>
+      <li>Ratings, tags and folder colors, stored on the files themselves</li>
+      <li>An inspector panel with a preview and every detail of the selection</li>
+      <li>A command menu that finds folders, commands and settings, and keys you can change</li>
+      <li>Colour themes, including your own in CSS</li>
+    </ul>
     <p>
-      Nautilus supports all the basic functions of a file manager and more.
-      It can search and manage your files and folders, both locally and on a network,
-      read and write data to and from removable media, run scripts, and launch apps.
-      It has three views: Icon Grid, Icon List, and Tree List.
-      Its functions can be extended with plugins and scripts.
+      Mako is an independent fork, not made by the GNOME project.
     </p>
   </description>
-  <url type="bugtracker">https://gitlab.gnome.org/GNOME/nautilus/issues</url>
-  <url type="contact">https://discourse.gnome.org/tag/nautilus</url>
-  <url type="contribute">https://welcome.gnome.org/app/Nautilus/</url>
-  <url type="donation">https://www.gnome.org/donate/</url>
-  <url type="help">https://help.gnome.org/users/gnome-help/stable/files.html.en</url>
-  <url type="homepage">https://apps.gnome.org/Nautilus/</url>
-  <url type="translate">https://l10n.gnome.org/module/nautilus/</url>
-  <url type="vcs-browser">https://gitlab.gnome.org/GNOME/nautilus</url>
+  <url type="homepage">https://tommkotzu.github.io/mako/</url>
+  <url type="bugtracker">https://github.com/tommkotzu/mako/discussions</url>
+  <url type="contact">https://github.com/tommkotzu/mako/discussions</url>
+  <url type="vcs-browser">https://github.com/tommkotzu/mako</url>
   <launchable type="desktop-id">@appid@.desktop</launchable>
   <releases>
-    <!--NEXT_RELEASE_PLACEHOLDER-->
-    <release version="50.5" type="stable" date="2026-11-23"/>
-    <release version="50.4" type="stable" date="2026-10-10"/>
-    <release version="50.3.1" type="stable" date="2026-09-06"/>
-    <release version="50.3" type="stable" date="2026-08-29"/>
-    <release version="50.2.2" type="stable" date="2026-05-25"/>
-    <release version="50.2" type="stable" date="2026-05-23"/>
-    <release version="50.1" type="stable" date="2026-04-11"/>
-    <release version="50.0" type="stable" date="2026-03-14"/>
-    <release version="50~rc" type="development" date="2026-03-01"/>
-    <release version="50~beta" type="development" date="2026-02-01"/>
-    <release version="50~alpha" type="development" date="2026-01-07"/>
-    <release version="49.4" type="stable" date="2026-02-02"/>
-    <release version="49.3" type="stable" date="2026-01-07"/>
-    <release version="49.2" type="stable" date="2025-11-23"/>
-    <release version="49.1" type="stable" date="2025-10-13"/>
-    <release version="49.0" type="stable" date="2025-09-15"/>
+    <release version="0.1.8" date="2026-12-07">
+      <description>
+        <p>A Flatpak for any distro, EPUB previews in Quick Look, and moving every panel border at once.</p>
+      </description>
+    </release>
+    <release version="0.1.7" date="2026-11-17">
+      <description>
+        <p>Colour themes and your own CSS themes, framed panels, alternating rows, and a bento layout for previews of several files.</p>
+      </description>
+    </release>
+    <release version="0.1.6" date="2026-11-17">
+      <description>
+        <p>A jump menu (Ctrl+E) for folders, commands and settings, and a Shortcuts page in Preferences.</p>
+      </description>
+    </release>
+    <release version="0.1.5" date="2026-11-17">
+      <description>
+        <p>Updates through apt on Ubuntu.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-11-09">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
   </releases>
-  <project_group>GNOME</project_group>
   <project_license>GPL-3.0-or-later</project_license>
-  <developer id="org.gnome">
-    <name>The GNOME Project</name>
+  <developer id="io.github.tommkotzu">
+    <name>tommkotzu</name>
   </developer>
   <provides>
     <binary>nautilus</binary>
@@ -61,25 +69,29 @@
   </provides>
   <screenshots>
     <screenshot type="default" environment="gnome">
-      <image>https://static.gnome.org/appdata/gnome-48/files/grid.png</image>
-      <caption>Grid View</caption>
+      <image>https://tommkotzu.github.io/mako/media/site/shots/tiles.jpg</image>
+      <caption>The window split into panels, each with its own tabs</caption>
     </screenshot>
     <screenshot environment="gnome">
-      <image>https://static.gnome.org/appdata/gnome-48/files/list.png</image>
-      <caption>List View</caption>
+      <image>https://tommkotzu.github.io/mako/media/site/shots/columns.jpg</image>
+      <caption>Miller columns</caption>
     </screenshot>
     <screenshot environment="gnome">
-      <image>https://static.gnome.org/appdata/gnome-48/files/search.png</image>
-      <caption>Search</caption>
+      <image>https://tommkotzu.github.io/mako/media/site/shots/quicklook.jpg</image>
+      <caption>Quick Look with several files at once</caption>
     </screenshot>
     <screenshot environment="gnome">
-      <image>https://static.gnome.org/appdata/gnome-48/files/thumbnails.png</image>
-      <caption>Selection of Multiple Files</caption>
+      <image>https://tommkotzu.github.io/mako/media/site/shots/inspector.jpg</image>
+      <caption>The inspector panel</caption>
+    </screenshot>
+    <screenshot environment="gnome">
+      <image>https://tommkotzu.github.io/mako/media/site/shots/commands.jpg</image>
+      <caption>The command menu, with every key</caption>
     </screenshot>
   </screenshots>
   <branding>
-    <color type="primary" scheme_preference="light">#99c1f1</color>
-    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+    <color type="primary" scheme_preference="light">#b9cdf5</color>
+    <color type="primary" scheme_preference="dark">#2a55b0</color>
   </branding>
   <translation type="gettext">nautilus</translation>
   <kudos>

@@ -1,6 +1,8 @@
 icondir = join_paths('icons', 'hicolor', 'scalable', 'apps')
+# Under an app id of its own, Mako uses its own icon (mako.svg).
+app_icon = get_option('app_id') != '' ? 'mako' : 'org.gnome.Nautilus' + profile
 install_data(
-  join_paths(icondir, 'org.gnome.Nautilus' + profile + '.svg'),
+  join_paths(icondir, app_icon + '.svg'),
   install_dir: join_paths(datadir, icondir),
   rename: '@0@.svg'.format(application_id)
 )
@@ -8,7 +10,7 @@ install_data(
 icondir = join_paths('icons', 'hicolor', 'symbolic', 'apps')
 
 install_data(
-  join_paths(icondir, 'org.gnome.Nautilus-symbolic.svg'),
+  join_paths(icondir, (get_option('app_id') != '' ? 'mako' : 'org.gnome.Nautilus') + '-symbolic.svg'),
   install_dir: join_paths(datadir, icondir),
   rename: '@0@-symbolic.svg'.format(application_id)
 )
@@ -17,7 +19,7 @@ po_dir = join_paths(meson.project_source_root(), 'po')
 
 desktop_conf = configuration_data()
 
-desktop_conf.set('icon', application_id)
+desktop_conf.set('icon', icon_name)
 
 desktop = i18n.merge_file(
   input: configure_file(

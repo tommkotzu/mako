@@ -1,11 +1,10 @@
 {
-  "//": "Mako as a Flatpak. tools/make-flatpak.sh builds it from the local checkout into a single-file bundle. Based on build-aux/flatpak/org.gnome.Nautilus.json.",
-  "app-id": "org.gnome.Nautilus.Devel",
+  "//": "Mako as a Flatpak (also the Flathub manifest). tools/make-flatpak.sh builds it from the local checkout into a single-file bundle.",
+  "app-id": "io.github.tommkotzu.Mako",
   "runtime": "org.gnome.Platform",
   "runtime-version": "50",
   "sdk": "org.gnome.Sdk",
   "command": "nautilus",
-  "tags": [],
   "finish-args": [
     "--device=dri",
     "--share=ipc",
@@ -33,12 +32,12 @@
     "--add-policy=LocalSearch3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Pictures",
     "--add-policy=LocalSearch3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Music",
     "--add-policy=LocalSearch3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Video",
-    "--add-policy=Tracker3.dbus:org.gnome.Nautilus.Devel.Tracker3.Miner.Files=tracker:Audio",
-    "--add-policy=Tracker3.dbus:org.gnome.Nautilus.Devel.Tracker3.Miner.Files=tracker:Documents",
-    "--add-policy=Tracker3.dbus:org.gnome.Nautilus.Devel.Tracker3.Miner.Files=tracker:FileSystem",
-    "--add-policy=Tracker3.dbus:org.gnome.Nautilus.Devel.Tracker3.Miner.Files=tracker:Pictures",
-    "--add-policy=Tracker3.dbus:org.gnome.Nautilus.Devel.Tracker3.Miner.Files=tracker:Music",
-    "--add-policy=Tracker3.dbus:org.gnome.Nautilus.Devel.Tracker3.Miner.Files=tracker:Video",
+    "--add-policy=Tracker3.dbus:io.github.tommkotzu.Mako.Tracker3.Miner.Files=tracker:Audio",
+    "--add-policy=Tracker3.dbus:io.github.tommkotzu.Mako.Tracker3.Miner.Files=tracker:Documents",
+    "--add-policy=Tracker3.dbus:io.github.tommkotzu.Mako.Tracker3.Miner.Files=tracker:FileSystem",
+    "--add-policy=Tracker3.dbus:io.github.tommkotzu.Mako.Tracker3.Miner.Files=tracker:Pictures",
+    "--add-policy=Tracker3.dbus:io.github.tommkotzu.Mako.Tracker3.Miner.Files=tracker:Music",
+    "--add-policy=Tracker3.dbus:io.github.tommkotzu.Mako.Tracker3.Miner.Files=tracker:Video",
     "--add-policy=Tracker3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Audio",
     "--add-policy=Tracker3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Documents",
     "--add-policy=Tracker3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:FileSystem",
@@ -75,7 +74,8 @@
         {
           "type": "git",
           "url": "https://github.com/Exiv2/exiv2.git",
-          "branch": "0.28.x"
+          "tag": "v0.28.9",
+          "commit": "b0859fc61fea5dedfc898aece6b15893ddf4314e"
         }
       ]
     },
@@ -94,7 +94,8 @@
         {
           "type": "git",
           "url": "https://gitlab.gnome.org/GNOME/gexiv2.git",
-          "tag": "0.16.0"
+          "tag": "0.16.0",
+          "commit": "33ac4052bb4132e16fdf2bf043cbddca9c716be6"
         }
       ]
     },
@@ -112,7 +113,7 @@
       "config-opts": [
         "-Dfunctional_tests=false",
         "-Dsandbox_tests=false",
-        "-Ddomain_prefix=org.gnome.Nautilus.Devel",
+        "-Ddomain_prefix=io.github.tommkotzu.Mako",
         "-Dextract=true",
         "-Dlandlock=disabled",
         "-Dman=false",
@@ -131,7 +132,8 @@
         {
           "type": "git",
           "url": "https://gitlab.gnome.org/GNOME/localsearch.git",
-          "branch": "localsearch-3.10"
+          "tag": "3.10.2",
+          "commit": "643ccf0032610ee8e36ce4c40e71f7eed1efde7d"
         }
       ]
     },
@@ -149,7 +151,8 @@
         {
           "type": "git",
           "url": "https://gitlab.gnome.org/GNOME/gnome-desktop.git",
-          "tag": "44.5"
+          "tag": "44.5",
+          "commit": "c214a5f3ff96d6add49bd88372c0c449bcab1967"
         }
       ]
     },
@@ -165,7 +168,8 @@
         {
           "type": "git",
           "url": "https://gitlab.gnome.org/GNOME/gnome-autoar.git",
-          "tag": "0.4.5"
+          "tag": "0.4.5",
+          "commit": "7ca0791c85256084eb6c9e06ef64daff5c0918d1"
         }
       ]
     },
@@ -187,7 +191,8 @@
         {
           "type": "git",
           "url": "https://github.com/flatpak/libportal.git",
-          "tag": "0.9.1"
+          "tag": "0.9.1",
+          "commit": "8f5dc8d192f6e31dafe69e35219e3b707bde71ce"
         }
       ]
     },
@@ -203,7 +208,8 @@
         {
           "type": "git",
           "url": "https://gitlab.gnome.org/GNOME/libcloudproviders.git",
-          "tag": "0.3.6"
+          "tag": "0.3.6",
+          "commit": "9702091d5f77c2d1dfe1f8ca254c0910738da359"
         }
       ]
     },
@@ -215,6 +221,7 @@
         "--libdir=/app/lib",
         "--buildtype=release",
         "-Dprofile=Devel",
+        "-Dapp_id=io.github.tommkotzu.Mako",
         "-Dtests=none",
         "-Ddocs=false",
         "-Dextensions=false"
@@ -225,10 +232,6 @@
           "url": "https://github.com/tommkotzu/mako.git",
           "branch": "ff/split-panes"
         }
-      ],
-      "post-install": [
-        "install -Dm644 ../data/icons/hicolor/scalable/apps/org.gnome.Nautilus.svg /app/share/icons/hicolor/scalable/apps/org.gnome.Nautilus.Devel.svg",
-        "sed -i 's/^Icon=org.gnome.Nautilus$/Icon=org.gnome.Nautilus.Devel/' /app/share/applications/org.gnome.Nautilus.Devel.desktop"
       ]
     }
   ]

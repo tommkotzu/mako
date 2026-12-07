@@ -11,7 +11,7 @@ VERSION=${1:?usage: $0 VERSION [OUTDIR]}
 OUT=$(readlink -f "${2:-.}")
 SRC=$(git rev-parse --show-toplevel)
 WORK=$SRC/_flatpak
-APP=org.gnome.Nautilus.Devel
+APP=io.github.tommkotzu.Mako
 mkdir -p "$WORK" "$OUT"
 
 if command -v flatpak-builder >/dev/null; then
