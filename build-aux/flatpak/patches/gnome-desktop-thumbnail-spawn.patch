@@ -1,0 +1,90 @@
+From: Mako <noreply@github.com>
+Subject: thumbnails: spawn without flatpak-spawn environment options
+
+With Flatpak 1.16 (Ubuntu 26.04) a sandboxed flatpak-spawn fails with
+--clear-env ("glnx_loop_write: assertion 'buf' failed") and sometimes
+with --env ("--env-fd: Not an open file descriptor"), and it starts in the
+caller's working folder, which the thumbnailer sandbox cannot see. So the
+Flatpak showed no thumbnails. Start in / and set the environment with
+env -i inside the sandbox instead. The thumbnailer still runs in its own
+sandbox without network and with a clean environment.
+---
+diff --git a/libgnome-desktop/gnome-desktop-thumbnail-script.c b/libgnome-desktop/gnome-desktop-thumbnail-script.c
+index 0da8804..e1191d9 100644
+--- a/libgnome-desktop/gnome-desktop-thumbnail-script.c
++++ b/libgnome-desktop/gnome-desktop-thumbnail-script.c
+@@ -679,6 +679,7 @@ add_bwrap (GPtrArray   *array,
+   const char * const usrmerged_dirs[] = { "bin", "lib64", "lib", "sbin" };
+   int i;
+   g_autofree char *gst_cache_dir = NULL;
++  g_autofree char *env_option = NULL;
+ 
+   g_return_val_if_fail (script->outdir != NULL, FALSE);
+   g_return_val_if_fail (script->s_infile != NULL, FALSE);
+@@ -788,7 +789,7 @@ add_flatpak_env (GPtrArray  *array,
+     {
+       g_autofree char *option = NULL;
+ 
+-      option = g_strdup_printf ("--env=%s=%s",
++      option = g_strdup_printf ("%s=%s",
+                                 envvar,
+                                 g_getenv (envvar));
+       add_args (array, option, NULL);
+@@ -802,34 +803,28 @@ add_flatpak (GPtrArray   *array,
+   g_autofree char *inpath = NULL;
+   g_autofree char *outpath = NULL;
+   g_autofree char *gst_cache_dir = NULL;
++  g_autofree char *env_option = NULL;
+ 
+   g_return_val_if_fail (script->outdir != NULL, FALSE);
+   g_return_val_if_fail (script->infile != NULL, FALSE);
+ 
+   add_args (array,
+             "flatpak-spawn",
+-            "--clear-env",
+-            "--env=GIO_USE_VFS=local",
+-            "--env=LC_ALL=C.UTF-8",
++            "--directory=/",
+             NULL);
+ 
+-  add_flatpak_env (array, "G_MESSAGES_DEBUG");
+-  add_flatpak_env (array, "G_MESSAGES_PREFIXED");
+-  add_flatpak_env (array, "GST_DEBUG");
+-
+   /* GStreamer plugin cache if possible */
+   gst_cache_dir = create_gst_cache_dir ();
+   if (gst_cache_dir)
+     {
+       g_autofree char *registry_path = NULL;
+-      g_autofree char *env_option = NULL;
+       g_autofree char *expose_path_option = NULL;
+ 
+       script->has_gst_registry = TRUE;
+       registry_path = g_build_filename (gst_cache_dir, GST_REGISTRY_FILENAME, NULL);
+       expose_path_option = g_strdup_printf ("--sandbox-expose-path=%s", gst_cache_dir);
+-      env_option = g_strdup_printf ("--env=GST_REGISTRY_1_0=%s", registry_path);
+-      add_args (array, expose_path_option, env_option, NULL);
++      env_option = g_strdup_printf ("GST_REGISTRY_1_0=%s", registry_path);
++      add_args (array, expose_path_option, NULL);
+     }
+ 
+   outpath = g_strdup_printf ("--sandbox-expose-path=%s", script->outdir);
+@@ -841,8 +836,18 @@ add_flatpak (GPtrArray   *array,
+             "--no-network",
+             outpath,
+             inpath,
++            "/usr/bin/env",
++            "-i",
++            "GIO_USE_VFS=local",
++            "LC_ALL=C.UTF-8",
+             NULL);
+ 
++  if (env_option)
++    add_args (array, env_option, NULL);
++  add_flatpak_env (array, "G_MESSAGES_DEBUG");
++  add_flatpak_env (array, "G_MESSAGES_PREFIXED");
++  add_flatpak_env (array, "GST_DEBUG");
++
+   return TRUE;
+ }
+ 

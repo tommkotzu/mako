@@ -156,7 +156,7 @@
         },
         {
           "type": "patch",
-          "path": "patches/gnome-desktop-no-clear-env.patch"
+          "path": "patches/gnome-desktop-thumbnail-spawn.patch"
         }
       ]
     },
