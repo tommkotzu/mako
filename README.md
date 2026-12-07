@@ -45,6 +45,8 @@ https://github.com/user-attachments/assets/1a1a578e-7426-485a-a1e6-026c1ab35ce3
 Mako installs next to the regular Files app and doesn't replace it.
 If you installed the 0.1.8 Flatpak, remove it first: `flatpak uninstall org.gnome.Nautilus.Devel`.
 
+<br>
+
 <details>
 <summary><b>Build from source</b></summary>
 
@@ -90,6 +92,8 @@ anything else that uses the desktop portal), run
 back GNOME's dialog.
 
 </details>
+
+<br>
 
 <details>
 <summary><b>NixOS and Home Manager</b></summary>
@@ -154,6 +158,8 @@ The flake also has `packages.<system>.default` (`mako-files`),
 `overlays.default` and a `devShells.default` for hacking on Mako.
 
 </details>
+
+<br>
 
 ## Tiles and tabs
 
