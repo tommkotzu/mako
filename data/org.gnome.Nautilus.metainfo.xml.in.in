@@ -28,6 +28,11 @@
   <url type="vcs-browser">https://github.com/tommkotzu/mako</url>
   <launchable type="desktop-id">@appid@.desktop</launchable>
   <releases>
+    <release version="0.1.9" date="2026-12-07">
+      <description>
+        <p>Built on Nautilus 50.5. The Flatpak installs from Mako's own repository and updates itself, and shows thumbnails.</p>
+      </description>
+    </release>
     <release version="0.1.8" date="2026-12-07">
       <description>
         <p>A Flatpak for any distro, EPUB previews in Quick Look, and moving every panel border at once.</p>

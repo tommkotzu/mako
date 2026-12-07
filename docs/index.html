@@ -873,7 +873,7 @@ body { font-family: "Geist", var(--font); letter-spacing: -.01em;
       <div class="head"><div class="eyebrow">Install</div><h2 id="inst-h">Ubuntu 26.04: get the .deb, then</h2></div>
       <div class="vtabs" id="inst-tabs"><button class="on" data-i="0">Ubuntu</button><button data-i="1">Any distro · Flatpak</button><button data-i="2">Arch</button></div>
       <div class="cmd"><code id="inst-cmd"><span class="su">sudo</span> apt install ./mako_*_amd64.deb</code><button id="copy">Copy</button></div>
-      <div class="small"><a href="https://github.com/tommkotzu/mako/releases/latest">Latest release</a><a href="https://github.com/tommkotzu/mako#nixos-and-home-manager">Nix flake</a><a href="https://github.com/tommkotzu/mako#build-and-install">Build from source</a></div>
+      <div class="small"><a href="https://tommkotzu.github.io/mako-flatpak/mako.flatpakref">Open in Software</a><a href="https://github.com/tommkotzu/mako/releases/latest">Latest release</a><a href="https://github.com/tommkotzu/mako#nixos-and-home-manager">Nix flake</a><a href="https://github.com/tommkotzu/mako#build-and-install">Build from source</a></div>
     </section>
     </div>
   </section>
@@ -1031,7 +1031,7 @@ new IntersectionObserver(([e], o) => {
 
 const INSTALL = [
   ["Ubuntu 26.04: get the .deb, then", '<span class="su">sudo</span> apt install ./mako_*_amd64.deb'],
-  ["Any distro: get the .flatpak, then", "flatpak install --user ./mako-*.flatpak"],
+  ["Any distro: Flatpak, with updates", "flatpak install --user https://tommkotzu.github.io/mako-flatpak/mako.flatpakref"],
   ["Arch: build the package", "git clone https://github.com/tommkotzu/mako &amp;&amp; cd mako/packaging/aur/mako-files-git &amp;&amp; makepkg -si"],
 ];
 document.querySelectorAll("#inst-tabs button").forEach((b) => b.onclick = () => {

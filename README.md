@@ -241,22 +241,26 @@ it: install 0.1.5 by hand once. To stop updates, delete
 ## Install on any distro (Flatpak)
 
 On Debian 13, Fedora, openSUSE, Arch or any other distro with
-[Flatpak](https://flatpak.org/setup/), download `mako-<version>.flatpak`
-from the [latest release](https://github.com/tommkotzu/mako/releases/latest)
-and install it:
+[Flatpak](https://flatpak.org/setup/), open
+[mako.flatpakref](https://tommkotzu.github.io/mako-flatpak/mako.flatpakref):
+GNOME Software or KDE Discover offers to install Mako. Or in a terminal:
 
 ```sh
-flatpak install --user ./mako-*.flatpak
-flatpak run org.gnome.Nautilus.Devel
+flatpak install --user https://tommkotzu.github.io/mako-flatpak/mako.flatpakref
+flatpak run io.github.tommkotzu.Mako
 ```
 
-It brings its own GTK and libadwaita through the GNOME 50 runtime (pulled
-from Flathub on install), so your distro's versions don't matter. It shows
-up as **Mako** in your app menu, next to the regular Files app. Ratings and
-tags are stored on the files themselves, so they are shared with a .deb or
-source install. Remove it with `flatpak uninstall org.gnome.Nautilus.Devel`.
+New versions then arrive with your other updates (GNOME Software, Discover or
+`flatpak update`). It brings its own GTK and libadwaita through the GNOME 50
+runtime from Flathub, so your distro's versions don't matter. It shows up as
+**Mako** in your app menu, next to the regular Files app. Ratings and tags
+are stored on the files themselves, so they are shared with a .deb or source
+install. Remove it with `flatpak uninstall io.github.tommkotzu.Mako`.
 
-Updates don't arrive by themselves yet: install the newer .flatpak over it.
+Each release also has a single-file `mako-<version>.flatpak`
+(`flatpak install --user ./mako-*.flatpak`), which doesn't update itself.
+If you installed the 0.1.8 Flatpak, remove it first:
+`flatpak uninstall org.gnome.Nautilus.Devel`.
 
 ## Install on Arch
 
