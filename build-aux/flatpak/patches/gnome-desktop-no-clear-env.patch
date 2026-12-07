@@ -1,0 +1,20 @@
+From: Mako <noreply@github.com>
+Subject: thumbnails: no --clear-env for flatpak-spawn
+
+Flatpak 1.16 (Ubuntu 26.04) fails a sandboxed spawn with --clear-env
+("glnx_loop_write: assertion 'buf' failed"), so no thumbnails were made
+inside the Flatpak. The thumbnailer still runs in its own sandbox, without
+network.
+---
+diff --git a/libgnome-desktop/gnome-desktop-thumbnail-script.c b/libgnome-desktop/gnome-desktop-thumbnail-script.c
+index 0da8804..638e9c6 100644
+--- a/libgnome-desktop/gnome-desktop-thumbnail-script.c
++++ b/libgnome-desktop/gnome-desktop-thumbnail-script.c
+@@ -808,7 +808,6 @@ add_flatpak (GPtrArray   *array,
+ 
+   add_args (array,
+             "flatpak-spawn",
+-            "--clear-env",
+             "--env=GIO_USE_VFS=local",
+             "--env=LC_ALL=C.UTF-8",
+             NULL);

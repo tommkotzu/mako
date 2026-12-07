@@ -30,6 +30,7 @@ m["modules"][-1]["sources"] = [{"type": "git", "url": f"file://{src}", "commit":
 json.dump(m, open(dst, "w"), indent=2)
 PY
 
+rm -rf "$WORK/patches"; cp -r "$SRC/build-aux/flatpak/patches" "$WORK/"
 cd "$WORK"
 "${FB[@]}" --user --force-clean --ccache --disable-rofiles-fuse --install-deps-from=flathub \
     --state-dir="$WORK/state" --repo="$WORK/repo" \

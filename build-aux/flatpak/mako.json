@@ -153,6 +153,10 @@
           "url": "https://gitlab.gnome.org/GNOME/gnome-desktop.git",
           "tag": "44.5",
           "commit": "c214a5f3ff96d6add49bd88372c0c449bcab1967"
+        },
+        {
+          "type": "patch",
+          "path": "patches/gnome-desktop-no-clear-env.patch"
         }
       ]
     },
