@@ -173,10 +173,6 @@ The flake also has `packages.<system>.default` (`mako-files`),
 
 ![Quick Look on several photos](docs/media/quicklook.gif)
 
-## Inspector
-
-![The inspector, dragged to the bottom and the left](docs/media/inspector.gif)
-
 ## Sidebar
 
 ![Sidebar groups, colors and order from the right-click menus](docs/media/sidebar.gif)
