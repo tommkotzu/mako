@@ -280,7 +280,7 @@ nautilus_window_slot_get_view_id_for_location (NautilusWindowSlot *self,
 {
     g_autoptr (GFile) effective_location = g_object_ref (location);
 
-    if (self->content_view != NULL)
+    if (self->content_view != NULL && g_file_has_uri_scheme (location, SCHEME_SEARCH))
     {
         NautilusQuery *query = nautilus_files_view_get_search_query (self->content_view);
 
@@ -1880,7 +1880,7 @@ nautilus_window_slot_display_view_selection_failure (GtkWindow    *window,
         {
             case G_IO_ERROR_NOT_FOUND:
             {
-                const char *file_path = g_file_get_path (location);
+                const char *file_path = g_file_peek_path (location);
 
                 if (file_path != NULL)
                 {
@@ -2011,6 +2011,10 @@ handle_mount_if_needed (NautilusWindowSlot *self,
         data = g_new0 (MountNotMountedData, 1);
         data->cancellable = g_cancellable_new ();
         data->slot = self;
+        if (self->mount_cancellable != NULL)
+        {
+            g_cancellable_cancel (self->mount_cancellable);
+        }
         self->mount_cancellable = data->cancellable;
         g_file_mount_enclosing_volume (location, 0, mount_op, self->mount_cancellable,
                                        mount_not_mounted_callback, data);
@@ -2222,7 +2226,7 @@ free_location_change (NautilusWindowSlot *self)
     if (self->mount_cancellable != NULL)
     {
         g_cancellable_cancel (self->mount_cancellable);
-        self->mount_cancellable = NULL;
+        g_clear_object (&self->mount_cancellable);
     }
 
     if (self->determine_view_file != NULL)
@@ -2230,7 +2234,7 @@ free_location_change (NautilusWindowSlot *self)
         nautilus_file_cancel_call_when_ready
             (self->determine_view_file,
             got_file_info_for_view_selection_callback, self);
-        self->determine_view_file = NULL;
+        g_clear_object (&self->determine_view_file);
     }
 }
 

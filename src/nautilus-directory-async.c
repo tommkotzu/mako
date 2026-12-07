@@ -2748,8 +2748,9 @@ deep_count_next_dir (DeepCountState *state)
 
     done = FALSE;
     file = directory->details->deep_count_file;
+    gboolean file_is_dir = nautilus_file_is_directory (file);
 
-    if (state->deep_count_subdirectories != NULL)
+    if (state->deep_count_subdirectories != NULL && file_is_dir)
     {
         /* Work on a new directory. */
         location = state->deep_count_subdirectories->data;
@@ -2767,7 +2768,10 @@ deep_count_next_dir (DeepCountState *state)
         done = TRUE;
     }
 
-    nautilus_file_updated_deep_count_in_progress (file);
+    if (file_is_dir)
+    {
+        nautilus_file_updated_deep_count_in_progress (file);
+    }
 
     if (done)
     {
@@ -2993,10 +2997,12 @@ deep_count_start (NautilusDirectory *directory,
 
     directory->details->deep_count_in_progress = state;
 
+    /* Follow symlinks on the root only, as the counted folder
+     * may be a link to another file system. deep_count_load() */
     location = nautilus_file_get_location (file);
     g_file_query_info_async (location,
                              G_FILE_ATTRIBUTE_ID_FILESYSTEM,
-                             G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS,
+                             G_FILE_QUERY_INFO_NONE,
                              G_PRIORITY_DEFAULT,
                              NULL,
                              deep_count_got_info,

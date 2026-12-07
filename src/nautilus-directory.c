@@ -444,6 +444,11 @@ ensure_directories_hash_table (void)
 static NautilusDirectory *
 lookup_existing (GFile *location)
 {
+    if (location == NULL)
+    {
+        return NULL;
+    }
+
     ensure_directories_hash_table ();
 
     return g_hash_table_lookup (directories, location);
@@ -1113,7 +1118,7 @@ nautilus_directory_notify_files_changed (GList *files)
         else
         {
             g_autoptr (GFile) parent = g_file_get_parent (location);
-            NautilusDirectory *dir = lookup_existing (location);
+            NautilusDirectory *dir = lookup_existing (parent);
 
             if (dir != NULL && dir->details->new_files_in_progress != NULL &&
                 files != dir->details->files_changed_while_adding)
@@ -1280,7 +1285,7 @@ nautilus_directory_moved_internal (GFile *old_location,
 
     NautilusFileList *affected_files = NULL;
 
-    for (GList *node = moved; node != NULL; node = node->next)
+    for (GList *node = moved; node != NULL; node = g_list_delete_link (node, node))
     {
         g_autofree FileWithLocation *file_with_location = node->data;
         g_autoptr (NautilusDirectory) directory = file_with_location->directory;
@@ -1363,7 +1368,8 @@ nautilus_directory_notify_files_moved (GList *file_pairs)
 
         /* Update any directory objects that are affected. */
         for (GList *node = nautilus_directory_moved_internal (from_location, to_location);
-             node != NULL; node = node->next)
+             node != NULL;
+             node = g_list_delete_link (node, node))
         {
             NautilusFile *affected_file = NAUTILUS_FILE (node->data);
             NautilusDirectory *directory = nautilus_file_get_directory (affected_file);

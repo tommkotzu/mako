@@ -372,8 +372,6 @@ nautilus_path_bar_finalize (GObject *object)
 
     g_clear_weak_pointer (&self->slot);
 
-    unschedule_pop_up_context_menu (NAUTILUS_PATH_BAR (object));
-
     G_OBJECT_CLASS (nautilus_path_bar_parent_class)->finalize (object);
 }
 
@@ -385,6 +383,8 @@ nautilus_path_bar_dispose (GObject *object)
     g_clear_handle_id (&self->bind_menu_model_to_popover_id, g_source_remove);
 
     nautilus_path_bar_clear_buttons (self);
+
+    unschedule_pop_up_context_menu (NAUTILUS_PATH_BAR (object));
 
     G_OBJECT_CLASS (nautilus_path_bar_parent_class)->dispose (object);
 }
@@ -428,6 +428,7 @@ get_dir_name (ButtonData *button_data)
 static void
 button_data_free (ButtonData *button_data)
 {
+    g_clear_handle_id (&button_data->switch_location_timer, g_source_remove);
     g_object_unref (button_data->path);
     g_free (button_data->dir_name);
     if (button_data->file != NULL)
@@ -683,12 +684,17 @@ on_click_gesture_pressed (GtkGestureClick *gesture,
     self = button_data->path_bar;
     current_button = gtk_gesture_single_get_current_button (GTK_GESTURE_SINGLE (gesture));
     state = gtk_event_controller_get_current_event_state (GTK_EVENT_CONTROLLER (gesture));
-
+    gboolean is_browse_mode = nautilus_window_slot_get_mode (self->slot) == NAUTILUS_MODE_BROWSE;
 
     switch (current_button)
     {
         case GDK_BUTTON_MIDDLE:
         {
+            if (!is_browse_mode)
+            {
+                return;
+            }
+
             if ((state & gtk_accelerator_get_default_mod_mask ()) == 0)
             {
                 g_signal_emit (self, path_bar_signals[OPEN_LOCATION], 0,
@@ -723,7 +729,7 @@ on_click_gesture_pressed (GtkGestureClick *gesture,
 
         case GDK_BUTTON_PRIMARY:
         {
-            if ((state & GDK_CONTROL_MASK) != 0)
+            if (is_browse_mode && (state & GDK_CONTROL_MASK) != 0)
             {
                 g_signal_emit (button_data->path_bar, path_bar_signals[OPEN_LOCATION], 0,
                                button_data->path,
@@ -1148,7 +1154,7 @@ button_data_file_changed (NautilusFile *file,
 
         if (renamed)
         {
-            button_data->path = g_object_ref (location);
+            g_set_object (&button_data->path, location);
         }
         else
         {
@@ -1265,6 +1271,8 @@ make_button_data (NautilusPathBar *self,
             gtk_box_append (GTK_BOX (button_data->container), separator_label);
             gtk_box_append (GTK_BOX (button_data->container), button_data->button);
 
+            gtk_widget_set_visible (button_data->image, FALSE);
+            gtk_box_append (GTK_BOX (child), button_data->image);
             gtk_box_append (GTK_BOX (child), button_data->label);
         }
         break;

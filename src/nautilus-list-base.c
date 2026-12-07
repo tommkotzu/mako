@@ -352,8 +352,11 @@ on_item_click_stopped (GtkGestureClick *gesture,
     NautilusViewCell *cell = user_data;
     NautilusListBase *self = nautilus_view_cell_get_view (cell);
 
-    /* In a UI interaction, assure cell is bound to a listbase. */
-    g_return_if_fail (self != NULL);
+    if (self == NULL)
+    {
+        /* The view may already be gone before the cell finalized. */
+        return;
+    }
 
     NautilusListBasePrivate *priv = nautilus_list_base_get_instance_private (self);
 
@@ -583,6 +586,14 @@ on_item_drag_hover_motion (GtkDropControllerMotion *controller,
         priv->hover_start_point.x = x;
         priv->hover_start_point.y = y;
     }
+}
+
+static void
+on_vadjustment_value_changed (NautilusListBase *self)
+{
+    NautilusListBasePrivate *priv = nautilus_list_base_get_instance_private (self);
+
+    g_clear_handle_id (&priv->hover_timer_id, g_source_remove);
 }
 
 static GdkDragAction
@@ -1356,6 +1367,11 @@ nautilus_list_base_init (NautilusListBase *self)
     gtk_widget_add_controller (priv->scrolled_window, controller);
     gtk_event_controller_set_propagation_phase (controller, GTK_PHASE_CAPTURE);
     g_signal_connect (controller, "scroll", G_CALLBACK (on_scroll), self);
+
+    GtkAdjustment *vadjustment = gtk_scrolled_window_get_vadjustment (GTK_SCROLLED_WINDOW (priv->scrolled_window));
+    g_signal_connect_object (vadjustment, "value-changed",
+                             G_CALLBACK (on_vadjustment_value_changed), self,
+                             G_CONNECT_SWAPPED);
 
     g_signal_connect_object (nautilus_preferences,
                              "changed::" NAUTILUS_PREFERENCES_CLICK_POLICY,

@@ -24,8 +24,9 @@ char *
 nautilus_date_preview_detailed_format (GDateTime *timestamp,
                                        gboolean   use_detailed);
 
-/* These are meant to be upstreamed to GLib, but live in-tree for now */
-
+/* TODO Upstreamed to GLib in 2.89.3. Remove once the minimum required glib
+   version is higher. */
+#if !GLIB_CHECK_VERSION (2, 89, 3)
 /**
  * g_set_date_time: (skip)
  * @date_time_pointer: (inout) (not optional) (nullable): a pointer to either
@@ -45,7 +46,6 @@ nautilus_date_preview_detailed_format (GDateTime *timestamp,
  *
  * Returns: true if the value of @date_time_pointer changed, false otherwise
  */
-#if !GLIB_CHECK_VERSION(2, 90, 0)
 static inline gboolean
 g_set_date_time (GDateTime **date_time_pointer,
                  GDateTime  *new_date_time)
@@ -76,6 +76,8 @@ g_set_date_time (GDateTime **date_time_pointer,
     return TRUE;
 }
 #endif
+
+/* This is meant to be upstreamed to GLib, but live in-tree for now */
 
 /**
  * g_set_ptr_array: (skip)

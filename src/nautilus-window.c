@@ -201,6 +201,16 @@ malloc_trim_idle_cb (gpointer user_data)
 
     return FALSE;
 }
+
+static void
+schedule_trim (void)
+{
+    if (malloc_trim_idle_id == 0)
+    {
+        malloc_trim_idle_id = g_idle_add (malloc_trim_idle_cb, NULL);
+    }
+}
+
 #endif
 
 static AdwTabPage *
@@ -829,10 +839,7 @@ window_slot_close (NautilusWindow     *window,
     }
 
 #ifdef HAVE_MALLOC_TRIM
-    if (malloc_trim_idle_id == 0)
-    {
-        malloc_trim_idle_id = g_idle_add (malloc_trim_idle_cb, NULL);
-    }
+    schedule_trim ();
 #endif
 }
 
@@ -855,17 +862,17 @@ static gchar *
 toast_undo_deleted_get_label (NautilusFileUndoInfo *undo_info)
 {
     g_autoptr (GList) files = nautilus_file_undo_info_trash_get_files (NAUTILUS_FILE_UNDO_INFO_TRASH (undo_info));
-    gchar *file_label;
     gchar *label;
     gint length;
 
     length = g_list_length (files);
     if (length == 1)
     {
-        file_label = g_file_get_basename (files->data);
+        g_autofree gchar *basename = g_file_get_basename (files->data);
+        g_autofree gchar *file_label = g_filename_display_name (basename);
+
         /* Translators: only one item has been moved to trash and %s is its name. */
         label = g_markup_printf_escaped (_("“%s” moved to trash"), file_label);
-        g_free (file_label);
     }
     else
     {
@@ -2845,6 +2852,10 @@ nautilus_window_close (NautilusWindow *window)
     }
 
     gtk_window_destroy (GTK_WINDOW (window));
+
+#ifdef HAVE_MALLOC_TRIM
+    schedule_trim ();
+#endif
 }
 
 void

@@ -32,11 +32,13 @@
 #include <gdk/gdk.h>
 #include <gio/gio.h>
 #include <gio/gunixmounts.h>
+#include <glib-unix.h>
 #include <glib/gi18n.h>
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
 #include <libportal/portal.h>
 #include <nautilus-extension.h>
+#include <signal.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <xdp-gnome/externalwindow.h>
@@ -230,6 +232,15 @@ nautilus_application_create_window (NautilusApplication *self,
     return window;
 }
 
+/* Ignore file chooser windows */
+static NautilusWindow *
+get_active_nautilus_window (NautilusApplication *self)
+{
+    GtkWindow *window = gtk_application_get_active_window (GTK_APPLICATION (self));
+
+    return NAUTILUS_IS_WINDOW (window) ? NAUTILUS_WINDOW (window) : NULL;
+}
+
 static NautilusWindow *
 get_window_with_location (NautilusApplication *self,
                           GFile               *location)
@@ -251,8 +262,7 @@ get_window_with_location (NautilusApplication *self,
     g_return_val_if_fail (searched_location != NULL, NULL);
 
     /* Check active window as a first priority */
-    NautilusWindow *active_window = NAUTILUS_WINDOW (
-        gtk_application_get_active_window (GTK_APPLICATION (self)));
+    NautilusWindow *active_window = get_active_nautilus_window (self);
     if (active_window != NULL && nautilus_window_has_open_location (active_window, location))
     {
         return active_window;
@@ -285,7 +295,7 @@ nautilus_application_open_location_full (NautilusApplication *self,
      * gtk_application_get_active_window, see https://bugzilla.gnome.org/show_bug.cgi?id=756499
      * so what we do is never rely on this on the callers, but would be cool to
      * make it work without explicitly setting the active window on the callers. */
-    active_window = NAUTILUS_WINDOW (gtk_application_get_active_window (GTK_APPLICATION (self)));
+    active_window = get_active_nautilus_window (self);
     /* There is no active window if the application is run with
      * --gapplication-service
      */
@@ -488,8 +498,9 @@ action_clone_window (GSimpleAction *action,
                      gpointer       user_data)
 {
     GtkApplication *application = user_data;
-    NautilusWindow *active_window = NAUTILUS_WINDOW (gtk_application_get_active_window (application));
-    GFile *window_location = nautilus_window_get_active_location (active_window);
+    NautilusWindow *active_window = get_active_nautilus_window (NAUTILUS_APPLICATION (application));
+    GFile *window_location = active_window != NULL ?
+                             nautilus_window_get_active_location (active_window) : NULL;
     g_autoptr (GFile) cloned_location = NULL;
 
     if (window_location == NULL || g_file_has_uri_scheme (window_location, SCHEME_SEARCH))
@@ -575,6 +586,14 @@ action_kill (GSimpleAction *action,
     g_application_quit (G_APPLICATION (application));
 }
 
+static gboolean
+on_sigint (gpointer user_data)
+{
+    g_application_quit (G_APPLICATION (user_data));
+
+    return G_SOURCE_REMOVE;
+}
+
 static void
 action_quit (GSimpleAction *action,
              GVariant      *parameter,
@@ -650,7 +669,6 @@ nautilus_application_handle_file_args (NautilusApplication *self,
                                        GVariantDict        *options)
 {
     GFile **files;
-    GFile *file;
     gint idx, len;
     g_autofree const gchar **remaining = NULL;
     GPtrArray *file_array;
@@ -664,7 +682,8 @@ nautilus_application_handle_file_args (NautilusApplication *self,
     {
         for (idx = 0; remaining[idx] != NULL; idx++)
         {
-            gchar *cwd;
+            g_autofree gchar *cwd = NULL;
+            g_autoptr (GFile) file = NULL;
 
             g_variant_dict_lookup (options, "cwd", "s", &cwd);
             if (cwd == NULL)
@@ -674,7 +693,6 @@ nautilus_application_handle_file_args (NautilusApplication *self,
             else
             {
                 file = g_file_new_for_commandline_arg_and_cwd (remaining[idx], cwd);
-                g_free (cwd);
             }
 
             if (g_file_has_uri_scheme (file, SCHEME_SEARCH))
@@ -688,14 +706,15 @@ nautilus_application_handle_file_args (NautilusApplication *self,
             }
             else
             {
-                g_ptr_array_add (file_array, file);
+                g_ptr_array_add (file_array, g_steal_pointer (&file));
             }
         }
     }
     else if (g_variant_dict_contains (options, "new-window"))
     {
-        file = g_file_new_for_path (g_get_home_dir ());
-        g_ptr_array_add (file_array, file);
+        g_autoptr (GFile) file = g_file_new_for_path (g_get_home_dir ());
+
+        g_ptr_array_add (file_array, g_steal_pointer (&file));
     }
     else
     {
@@ -1018,6 +1037,9 @@ nautilus_application_startup (GApplication *app)
 
     /* initialize data preference watchers */
     nautilus_date_setup_preferences ();
+
+    /* Do this before module_setup, so they don't interfere with SIGINT */
+    g_unix_signal_add (SIGINT, on_sigint, self);
 
     /* initialize nautilus modules */
     nautilus_module_setup ();

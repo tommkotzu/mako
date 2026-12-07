@@ -35,7 +35,7 @@ toggle_star (NautilusStarCell *self)
     item = nautilus_view_cell_get_item (NAUTILUS_VIEW_CELL (self));
     g_return_if_fail (item != NULL);
     file = nautilus_view_item_get_file (item);
-    uri = nautilus_file_get_uri (file);
+    uri = nautilus_file_get_activation_uri (file);
 
     if (nautilus_tag_manager_file_is_starred (tag_manager, uri))
     {
@@ -66,7 +66,7 @@ update_star (GtkButton    *star,
 {
     g_return_if_fail (NAUTILUS_IS_FILE (file));
 
-    g_autofree gchar *file_uri = nautilus_file_get_uri (file);
+    g_autofree gchar *file_uri = nautilus_file_get_activation_uri (file);
     gboolean is_starred = nautilus_tag_manager_file_is_starred (nautilus_tag_manager_get (),
                                                                 file_uri);
     const gchar *tooltip = is_starred ? _("Unstar") : C_("Verb", "Star");

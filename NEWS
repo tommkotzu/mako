@@ -1,3 +1,58 @@
+Major Changes in 50.5
+=====================
+* Bugfixes:
+- Only offer to open gnome-disks for block devices (Corey Berla)
+- Avoid unnecessary scrolling in compress dialog (Peter Eisenmann)
+- Skip free space checks for merges on the same file system (Corey Berla)
+- Follow initial symlink when starting a deep count (Corey Berla)
+- Update file chooser view on filter changes (Corey Berla)
+- Accept activated files in file chooser directly (Corey Berla)
+- Handle SIGINT (Corey Berla)
+- Ensure trash does not link to other files (Corey Berla)
+- Treat webp and jpeg xl as pictures for search (Peter Eisenmann)
+- Keep underscores in history menu labels (Corey Berla)
+- Don't open folders on hover while scrolling (Corey Berla)
+- Don't name a skipped file in the progress status (Corey Berla)
+- Don't accept empty archive names when compressing (Corey Berla)
+- Make access and creation times optional in search (Corey Berla)
+- Use correct date with date range search (Khalid Abu Shawarib)
+- Keep prior focus when closing location entry with button (Khalid Abu Shawarib)
+- Fix critical warning when unmounting onedrive (Khalid Abu Shawarib)
+
+Major Changes in 50.4
+=====================
+* Bugfixes:
+- Fix unwritable file indicator (Peter Eisenmann)
+- Focus Replace button by default in conflict dialog (Ivan)
+- Disable markup syntax on property extension rows (Peter Eisenmann)
+- Fix leak in audio/video extension (Peter Eisenmann)
+- Fix various leaks and errors without reports (Khalid Abu Shawarib)
+- Don't abort on invalid boolean metadata (Rohit Solanki)
+- Fix properties dialog sometimes opening too small (Peter Eisenmann)
+
+* Translation updates (GNOME Translation Project contributors)
+
+Major Changes in 50.3.1
+=======================
+* Bugfixes:
+- Fix a possible crash when changing app defaults after closing the app chooser (Khalid Abu Shawarib)
+
+* Cleanups:
+- Attempt using any sushi version (Peter Eisenmann)
+
+Major Changes in 50.3
+=====================
+* Bugfixes:
+- Mark network address entry invalid on the a11y layer when appropriate (Lukáš Tyrychtr)
+- Correctly position related apps in the app chooser (Peter Eisenmann)
+- Fix thumbnail not being updated while loading is some cases (Khalid Abu Shawarib)
+- Show the correct starred status and normal features of properties in Recents (Khalid Abu Shawarib)
+- Fix Escape not closing the app chooser dialog when the entry is focused (Peter Eisenmann)
+- Fix a bug where copied files are not selected after the operation has ended (Khalid Abu Shawarib)
+- Fix memory trimming on window closure (Peter Eisenmann)
+
+* Translation updates (GNOME Translation Project contributors)
+
 Major Changes in 50.2.2
 =======================
 * Bugfixes:

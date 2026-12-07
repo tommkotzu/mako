@@ -253,6 +253,10 @@ update_search_information (NautilusQueryEditor *editor)
     gtk_widget_set_visible (editor->search_settings_button, FALSE);
     gtk_widget_set_visible (editor->search_info_button, FALSE);
 
+    g_cancellable_cancel (editor->cancellable);
+    g_clear_object (&editor->cancellable);
+    editor->cancellable = g_cancellable_new ();
+
     if (editor->location == NULL)
     {
         return;
@@ -860,8 +864,10 @@ nautilus_query_editor_set_query (NautilusQueryEditor *self,
         }
         else
         {
+            g_autoptr (GPtrArray) date_range = nautilus_query_get_date_range (self->query);
+
             nautilus_search_popover_set_date_range (NAUTILUS_SEARCH_POPOVER (self->popover),
-                                                    nautilus_query_get_date_range (self->query));
+                                                    date_range);
         }
         update_fts_sensitivity (self);
 

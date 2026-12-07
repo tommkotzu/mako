@@ -78,6 +78,7 @@ struct _NautilusPropertiesWidget
     GList *files;
     NautilusFileListHandle *handle;
     AdwDialog *dialog;
+    gboolean presented;
 
     AdwToastOverlay *toast_overlay;
     AdwNavigationView *nav_view;
@@ -930,6 +931,7 @@ create_extension_group_row (NautilusPropertiesItem   *item,
 
     adw_action_row_set_subtitle_selectable (ADW_ACTION_ROW (row), TRUE);
     gtk_widget_add_css_class (row, "property");
+    adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
 
     g_object_bind_property (item, "name", row, "title", G_BINDING_SYNC_CREATE);
     g_object_bind_property (item, "value", row, "subtitle", G_BINDING_SYNC_CREATE);
@@ -2283,17 +2285,7 @@ should_show_file_type (NautilusPropertiesWidget *self)
 static GFile *
 get_parent_location (NautilusFile *file)
 {
-    if (nautilus_file_is_in_recent (file))
-    {
-        /* Use activation location since parent location points to recent:// */
-        g_autoptr (GFile) location = nautilus_file_get_activation_location (file);
-
-        return g_file_get_parent (location);
-    }
-    else
-    {
-        return nautilus_file_get_parent_location (file);
-    }
+    return nautilus_file_get_parent_location (file);
 }
 
 static gboolean
@@ -2383,7 +2375,6 @@ should_show_free_space (NautilusPropertiesWidget *self)
     if (!is_multi_file_window (self)
         && (nautilus_file_is_in_trash (get_file (self)) ||
             is_network_directory (get_file (self)) ||
-            nautilus_file_is_in_recent (get_file (self)) ||
             is_burn_directory (get_file (self)) ||
             is_volume_properties (self)))
     {
@@ -2553,7 +2544,13 @@ setup_open_in_disks (NautilusPropertiesWidget *self)
 
         if (mount_entry != NULL)
         {
-            self->device_identifier = g_strdup (g_unix_mount_entry_get_device_path (mount_entry));
+            const char *device_path = g_unix_mount_entry_get_device_path (mount_entry);
+
+            /* Disks can only open block devices */
+            if (g_str_has_prefix (device_path, "/dev/"))
+            {
+                self->device_identifier = g_strdup (device_path);
+            }
         }
     }
 
@@ -3542,8 +3539,8 @@ setup_permissions_page (NautilusPropertiesWidget *self)
         {
             g_autofree gchar *prompt_text = NULL;
 
-            prompt_text = g_strdup_printf (_("The permissions of “%s” could not be determined."),
-                                           nautilus_file_get_display_name (get_file (self)));
+            prompt_text = g_markup_printf_escaped (_("The permissions of “%s” could not be determined."),
+                                                   nautilus_file_get_display_name (get_file (self)));
             adw_status_page_set_description (ADW_STATUS_PAGE (self->unknown_permissions_page), prompt_text);
         }
 
@@ -3587,13 +3584,12 @@ should_show_permissions (NautilusPropertiesWidget *self)
 {
     GList *l;
 
-    /* Don't show permissions for Trash and Recent since they're not
-     * really file system objects.
+    /* Don't show permissions for Trash since they're not really file system
+     * objects.
      */
     for (l = self->files; l != NULL; l = l->next)
     {
-        if (nautilus_file_is_in_trash (NAUTILUS_FILE (l->data)) ||
-            nautilus_file_is_in_recent (NAUTILUS_FILE (l->data)))
+        if (nautilus_file_is_in_trash (NAUTILUS_FILE (l->data)))
         {
             return FALSE;
         }
@@ -3673,26 +3669,28 @@ properties_files_are_ready (GList    *file_list,
     /* Show main page */
     adw_navigation_view_replace_with_tags (self->nav_view, main_tag, 1);
 
-    int current_width = gtk_widget_get_width (GTK_WIDGET (self));
-
-    if (current_width != 0)
+    if (!self->presented)
     {
-        /* Properties were already drawn while loading, adjust height */
-        int natural_height;
+        return;
+    }
 
-        gtk_widget_measure (GTK_WIDGET (self), GTK_ORIENTATION_VERTICAL, current_width,
-                            NULL, &natural_height, NULL, NULL);
+    int width = self->dialog != NULL
+                ? adw_dialog_get_content_width (self->dialog)
+                : DEFAULT_PROPERTIES_WIDTH;
+    int natural_height;
 
-        if (self->dialog != NULL)
-        {
-            adw_dialog_set_content_height (self->dialog, natural_height);
-        }
-        else
-        {
-            gtk_window_set_default_size (get_parent_window (self),
-                                         DEFAULT_PROPERTIES_WIDTH,
-                                         natural_height);
-        }
+    gtk_widget_measure (GTK_WIDGET (self), GTK_ORIENTATION_VERTICAL, width,
+                        NULL, &natural_height, NULL, NULL);
+
+    if (self->dialog != NULL)
+    {
+        adw_dialog_set_content_height (self->dialog, natural_height);
+    }
+    else
+    {
+        gtk_window_set_default_size (get_parent_window (self),
+                                     DEFAULT_PROPERTIES_WIDTH,
+                                     natural_height);
     }
 }
 
@@ -3702,7 +3700,23 @@ properties_widget_new (NautilusFileList *files)
     NautilusPropertiesWidget *self =
         NAUTILUS_PROPERTIES_WIDGET (g_object_new (NAUTILUS_TYPE_PROPERTIES_WIDGET, NULL));
 
-    self->files = nautilus_file_list_copy (files);
+    for (GList *l = files; l != NULL; l = l->next)
+    {
+        NautilusFile *file = l->data;
+
+        if (nautilus_file_is_in_recent (file))
+        {
+            g_autofree char *uri = nautilus_file_get_activation_uri (file);
+
+            self->files = g_list_prepend (self->files, nautilus_file_get_by_uri (uri));
+        }
+        else
+        {
+            self->files = g_list_prepend (self->files, nautilus_file_ref (file));
+        }
+    }
+
+    self->files = g_list_reverse (self->files);
 
     nautilus_file_list_call_when_ready (self->files,
                                         NAUTILUS_FILE_ATTRIBUTE_INFO |
@@ -3743,6 +3757,7 @@ nautilus_properties_present_window (NautilusFileList *files,
     }
 
     gtk_window_present (window);
+    self->presented = TRUE;
 
     return window;
 }
@@ -3767,6 +3782,7 @@ nautilus_properties_present_dialog (NautilusFileList *files,
     gtk_widget_set_visible (self->popout_button, TRUE);
 
     adw_dialog_present (dialog, parent_widget);
+    self->presented = TRUE;
 }
 
 static void
