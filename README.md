@@ -7,7 +7,9 @@
 **A fast, keyboard-first fork of GNOME Files (Nautilus).**<br>
 Split panes with tabs, Miller columns, multi-file Quick Look, ratings and tags.
 
-### [🌐 tommkotzu.github.io/mako](https://tommkotzu.github.io/mako/)
+### [🌐 Product page](https://tommkotzu.github.io/mako/)
+
+<br>
 
 [![Website](https://img.shields.io/badge/website-mako-2a55b0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tommkotzu.github.io/mako/) [![Download](https://img.shields.io/github/v/release/tommkotzu/mako?style=for-the-badge&label=download&color=3584e4&logo=github)](https://github.com/tommkotzu/mako/releases/latest) [![Flatpak](https://img.shields.io/badge/flatpak-any%20distro-4a90d9?style=for-the-badge&logo=flatpak&logoColor=white)](https://tommkotzu.github.io/mako-flatpak/mako.flatpakref)
 
