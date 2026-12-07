@@ -1,6 +1,7 @@
 icondir = join_paths('icons', 'hicolor', 'scalable', 'apps')
-# Under an app id of its own, Mako uses its own icon (mako.svg).
-app_icon = get_option('app_id') != '' ? 'mako' : 'org.gnome.Nautilus' + profile
+# Under an app id of its own (the Flatpak) the icon has to carry that id:
+# GNOME Files' icon, renamed.
+app_icon = get_option('app_id') != '' ? 'org.gnome.Nautilus' : 'org.gnome.Nautilus' + profile
 install_data(
   join_paths(icondir, app_icon + '.svg'),
   install_dir: join_paths(datadir, icondir),
@@ -10,7 +11,7 @@ install_data(
 icondir = join_paths('icons', 'hicolor', 'symbolic', 'apps')
 
 install_data(
-  join_paths(icondir, (get_option('app_id') != '' ? 'mako' : 'org.gnome.Nautilus') + '-symbolic.svg'),
+  join_paths(icondir, 'org.gnome.Nautilus-symbolic.svg'),
   install_dir: join_paths(datadir, icondir),
   rename: '@0@-symbolic.svg'.format(application_id)
 )

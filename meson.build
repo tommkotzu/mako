@@ -155,8 +155,8 @@ if get_option('profile') == 'Devel'
 endif
 
 application_id = 'org.gnome.Nautilus' + app_id_suffix
-# Mako keeps GNOME Files' icon, except under an app id of its own (Flathub),
-# where the icon must carry the app id and be Mako's own.
+# Mako uses GNOME Files' icon. Under an app id of its own (the Flatpak) the
+# icon file is installed under that id, so the name follows it.
 icon_name = 'org.gnome.Nautilus'
 if get_option('app_id') != ''
   application_id = get_option('app_id')
