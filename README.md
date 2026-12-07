@@ -238,6 +238,40 @@ so new versions arrive through Software Updater or
 it: install 0.1.5 by hand once. To stop updates, delete
 `/etc/apt/sources.list.d/mako.sources`.
 
+## Install on any distro (Flatpak)
+
+On Debian 13, Fedora, openSUSE, Arch or any other distro with
+[Flatpak](https://flatpak.org/setup/), download `mako-<version>.flatpak`
+from the [latest release](https://github.com/tommkotzu/mako/releases/latest)
+and install it:
+
+```sh
+flatpak install --user ./mako-*.flatpak
+flatpak run org.gnome.Nautilus.Devel
+```
+
+It brings its own GTK and libadwaita through the GNOME 50 runtime (pulled
+from Flathub on install), so your distro's versions don't matter. It shows
+up as **Mako** in your app menu, next to the regular Files app. Ratings and
+tags are stored on the files themselves, so they are shared with a .deb or
+source install. Remove it with `flatpak uninstall org.gnome.Nautilus.Devel`.
+
+Updates don't arrive by themselves yet: install the newer .flatpak over it.
+
+## Install on Arch
+
+`packaging/aur/mako-files-git/PKGBUILD` builds the latest code:
+
+```sh
+git clone https://github.com/tommkotzu/mako.git
+cd mako/packaging/aur/mako-files-git
+makepkg -si
+```
+
+Start it with `mako-files` (`mako` is the Wayland notification daemon on
+Arch) or from the app menu, where it shows up as **Mako**. It installs into
+`/opt/mako` next to GNOME Files.
+
 ## Build and install
 
 You need the build dependencies of Nautilus 50, with **GTK 4.22** and
@@ -254,7 +288,9 @@ meson install -C _build
 ```
 
 The app id is `org.gnome.Nautilus.Devel`, so it installs next to the
-regular Files app without replacing it. To run it from that prefix:
+regular Files app without replacing it. The program in that prefix is still
+called `nautilus`, so typing `nautilus` opens GNOME Files, not Mako. Start
+Mako with a launcher like this one:
 
 ```sh
 #!/bin/sh

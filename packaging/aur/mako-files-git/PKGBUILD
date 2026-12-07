@@ -1,0 +1,85 @@
+# Maintainer: tommkotzu <tommkotzu@users.noreply.github.com>
+# Mako: a keyboard-first fork of GNOME Files (Nautilus). It installs into
+# /opt/mako with a `mako-files` launcher (the `mako` name belongs to the
+# Wayland notification daemon) and runs next to GNOME Files under its
+# own app id (org.gnome.Nautilus.Devel), so it doesn't replace it.
+pkgname=mako-files-git
+pkgver=0.1.7.r0.g0000000
+pkgrel=1
+pkgdesc='Keyboard-first fork of GNOME Files with split tiles, Miller columns, Quick Look, ratings and tags'
+arch=(x86_64 aarch64)
+url='https://github.com/tommkotzu/mako'
+license=(GPL-3.0-or-later)
+depends=(
+  dconf
+  gexiv2
+  glib2
+  glycin
+  glycin-gtk4
+  gnome-autoar
+  gnome-desktop-4
+  gsettings-desktop-schemas
+  gst-plugins-base-libs
+  gtk4
+  gvfs
+  icu
+  json-glib
+  libadwaita
+  libarchive
+  libcloudproviders
+  libportal-gtk4
+  libxml2
+  tinysparql
+)
+makedepends=(git meson blueprint-compiler appstream desktop-file-utils)
+optdepends=(
+  'localsearch: search file contents and the Ctrl+E folder jump'
+  'gst-plugins-good: video and audio in Quick Look'
+  'gst-libav: more video formats in Quick Look'
+  'poppler-glib: PDF pages in Quick Look'
+)
+provides=(mako-files)
+conflicts=(mako-files)
+source=("mako::git+https://github.com/tommkotzu/mako.git#branch=ff/split-panes")
+sha256sums=(SKIP)
+_prefix=/opt/mako
+
+pkgver() {
+  cd mako
+  git describe --long --tags --match 'v*' | sed 's/^v//; s/\([^-]*-g\)/r\1/; s/-/./g'
+}
+
+build() {
+  arch-meson mako build --prefix=$_prefix --libdir=lib \
+    -Dprofile=Devel -Dextensions=false -Dselinux=disabled \
+    -Dintrospection=false -Dtests=none -Ddocs=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  local o="$pkgdir$_prefix/share"
+
+  # Desktop file, D-Bus service, icons and metainfo go to /usr/share and
+  # point at the launcher. FileManager1 and the search provider stay out:
+  # GNOME Files owns them, and two search providers would double results.
+  install -d "$pkgdir"/usr/{bin,share/{applications,dbus-1/services,icons,metainfo}}
+  sed 's|^Exec=nautilus |Exec=mako-files |' "$o/applications/org.gnome.Nautilus.Devel.desktop" \
+    > "$pkgdir/usr/share/applications/org.gnome.Nautilus.Devel.desktop"
+  printf '[D-BUS Service]\nName=org.gnome.Nautilus.Devel\nExec=/usr/bin/mako-files --gapplication-service\n' \
+    > "$pkgdir/usr/share/dbus-1/services/org.gnome.Nautilus.Devel.service"
+  mv "$o/icons/hicolor" "$pkgdir/usr/share/icons/"
+  mv "$o"/metainfo/* "$pkgdir/usr/share/metainfo/"
+  rm -rf "$o"/{applications,dbus-1,gnome-shell,icons,metainfo} \
+    "$pkgdir$_prefix/include" "$pkgdir$_prefix/lib/pkgconfig"
+  glib-compile-schemas "$o/glib-2.0/schemas"
+
+  cat > "$pkgdir/usr/bin/mako-files" <<LAUNCHER
+#!/bin/sh
+# Starts Mako from $_prefix with its own settings schemas and library.
+export GSETTINGS_SCHEMA_DIR="$_prefix/share/glib-2.0/schemas\${GSETTINGS_SCHEMA_DIR:+:\$GSETTINGS_SCHEMA_DIR}"
+export LD_LIBRARY_PATH="$_prefix/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
+exec $_prefix/bin/nautilus "\$@"
+LAUNCHER
+  chmod 755 "$pkgdir/usr/bin/mako-files"
+}
