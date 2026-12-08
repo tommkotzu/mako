@@ -17,6 +17,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body { background: var(--bg); color: var(--fg); font: 14px/1.45 Geist, system-ui, sans-serif; display: flex; flex-direction: column; }
 button, input, select, textarea { font: inherit; color: inherit; }
@@ -66,9 +67,9 @@ h2:first-child { margin-top: 2px; }
 .group .hint { color: var(--faint); font-size: 12px; margin: -2px 0 6px; }
 .color { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 7px; padding: 4px 0; }
 .color label { color: var(--dim); font-size: 13px; }
-.color input[type=color] { width: 30px; height: 26px; border: 1px solid var(--line2); border-radius: 6px; padding: 0; background: none; cursor: pointer; }
-.color input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
-.color input[type=color]::-webkit-color-swatch { border: 0; border-radius: 4px; }
+.swatch { width: 30px; height: 26px; border: 1px solid var(--line2); border-radius: 6px; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 2px var(--panel); }
+.swatch:hover { border-color: #ffffff66; }
+.swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .hex { width: 82px; background: var(--bg); border: 1px solid var(--line2); border-radius: 6px; padding: 4px 7px; font: 12.5px "Geist Mono", monospace; }
 .contrast { font: 11px "Geist Mono", monospace; padding: 2px 6px; border-radius: 5px; min-width: 46px; text-align: center; }
 .contrast.ok { background: #57c78522; color: var(--ok); }
@@ -171,6 +172,57 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12
 .mk-dialog b { display: block; margin-bottom: 8px; font-size: 13.5px; }
 .mk-dialog .r { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--card-bg-color); color: var(--card-fg-color); border-radius: 8px; margin-top: 5px; }
 .preview-wrap { overflow-x: auto; padding: 4px 4px 14px; }
+.mako, .mako * { cursor: pointer; }
+.mako .mk-hot { outline: 2px dashed #ffffffcc; outline-offset: -2px; box-shadow: 0 0 0 4px #00000055 inset; }
+.mako.light-mode .mk-hot { outline-color: #000000aa; }
+.picker { position: fixed; z-index: 8; width: 300px; background: #1f1f22; border: 1px solid var(--line2); border-radius: 14px; padding: 10px 12px 12px; box-shadow: 0 18px 48px #000b, 0 0 0 1px #0006; }
+.picker[hidden] { display: none; }
+.picker .ph { display: flex; align-items: center; justify-content: space-between; font-weight: 600; margin-bottom: 8px; }
+.picker .ph button { border: 0; background: none; color: var(--dim); font-size: 18px; cursor: pointer; padding: 0 4px; }
+.pk-tabs { display: flex; gap: 4px; margin-bottom: 9px; background: var(--bg); border-radius: 9px; padding: 3px; }
+.pk-tabs button { flex: 1; display: flex; align-items: center; gap: 6px; justify-content: center; border: 0; background: none; color: var(--dim); padding: 5px 4px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
+.pk-tabs button i { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px #ffffff30; }
+.pk-tabs button[aria-pressed="true"] { background: var(--raised); color: var(--fg); }
+.pk-plane { position: relative; height: 168px; border-radius: 9px; cursor: crosshair; touch-action: none; box-shadow: inset 0 0 0 1px #ffffff18; }
+.pk-plane:focus-visible, .pk-hue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pk-thumb { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #0009, 0 2px 6px #0008; pointer-events: none; }
+.pk-hue { position: relative; height: 14px; border-radius: 7px; margin: 11px 0 4px; cursor: pointer; touch-action: none;
+  background: linear-gradient(90deg, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%)); }
+.pk-hue .pk-thumb { top: 50%; }
+.pk-sl { display: grid; grid-template-columns: 14px 1fr 52px; align-items: center; gap: 8px; margin-top: 7px; font: 11.5px "Geist Mono", monospace; color: var(--faint); }
+.pk-sl input[type=range] { -webkit-appearance: none; appearance: none; height: 10px; border-radius: 5px; margin: 0; }
+.pk-sl input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0009, 0 1px 4px #0008; }
+.pk-sl input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 1px solid #0009; }
+.pk-sl input[type=number] { width: 52px; background: var(--bg); border: 1px solid var(--line2); border-radius: 6px; padding: 3px 5px; font: inherit; color: var(--fg); }
+.pk-row { display: flex; align-items: center; gap: 7px; margin-top: 10px; }
+.pk-row .hex { flex: 1; width: 0; min-width: 0; }
+.pk-icon { width: 30px; height: 28px; border: 1px solid var(--line2); background: var(--raised); border-radius: 7px; cursor: pointer; display: grid; place-items: center; color: var(--dim); }
+.pk-icon:hover { color: var(--fg); }
+.pk-icon svg { width: 15px; height: 15px; }
+.pk-preview { flex: none; width: 44px; height: 28px; border-radius: 7px; display: flex; overflow: hidden; box-shadow: inset 0 0 0 1px #ffffff22; }
+.pk-preview i { flex: 1; }
+.pk-swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.pk-swatches button { width: 20px; height: 20px; border-radius: 5px; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px #ffffff26; }
+.pk-swatches button:hover { transform: scale(1.15); }
+.picker .tip { color: var(--faint); font-size: 11.5px; margin: 8px 0 0; }
+
+/* ---- The colour wheel */
+.wheel-box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.wheel { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab;
+  background: radial-gradient(circle closest-side, hsl(0 0% 50%), transparent), conic-gradient(hsl(0 100% 50%), hsl(30 100% 50%), hsl(60 100% 50%), hsl(90 100% 50%), hsl(120 100% 50%), hsl(150 100% 50%), hsl(180 100% 50%), hsl(210 100% 50%), hsl(240 100% 50%), hsl(270 100% 50%), hsl(300 100% 50%), hsl(330 100% 50%), hsl(360 100% 50%));
+  box-shadow: 0 0 0 1px #ffffff1c, 0 6px 22px #0007; }
+.wheel.dragging { cursor: grabbing; }
+.wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.wdot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1px #000a, 0 3px 8px #000a; cursor: grab; transition: transform .1s; }
+.wdot.small { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-width: 2px; }
+.wdot.sel { transform: scale(1.25); border-color: #fff; box-shadow: 0 0 0 2px var(--accent-bg), 0 3px 10px #000c; }
+.wdot.ghost { background: transparent !important; border-style: dashed; border-color: #ffffffb0; box-shadow: none; cursor: pointer; }
+.wdot span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 5px); font-size: 10.5px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; white-space: nowrap; pointer-events: none; }
+.wheel-info { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--dim); }
+.wheel-info b { color: var(--fg); font-weight: 500; }
+.wheel-info .hex { margin-left: auto; width: 80px; }
+.wheel-modes { display: flex; gap: 6px; margin-top: 10px; }
+.wheel-modes select { flex: 1; background: var(--bg); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; }
 </style>
 </head>
 <body>
@@ -205,10 +257,33 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12
 
     <h2>Quick start</h2>
     <div class="quick">
-      <div class="color"><label for="q-base">Base</label><input type="color" id="q-base" value="#1e2030"></div>
-      <div class="color"><label for="q-accent">Accent</label><input type="color" id="q-accent" value="#82aaff"></div>
+      <div class="color"><label>Base</label><button class="swatch" id="c-q-base" aria-label="Quick start base colour"></button></div>
+      <div class="color"><label>Accent</label><button class="swatch" id="c-q-accent" aria-label="Quick start accent colour"></button></div>
     </div>
     <button class="btn" id="derive" style="width:100%;justify-content:center;margin-top:8px">Fill every colour from these two</button>
+
+    <h2>Colour wheel</h2>
+    <div class="wheel-box">
+      <div class="seg" role="group" aria-label="How the colours move together" style="margin-bottom:12px">
+        <button id="wm-linked" aria-pressed="true" title="Drag any colour: the whole palette turns with it">Linked</button>
+        <button id="wm-harmony" aria-pressed="false" title="The accent keeps a harmony with the base; the backgrounds share the base's hue">Harmony</button>
+        <button id="wm-free" aria-pressed="false" title="Each colour moves on its own">Free</button>
+      </div>
+      <div class="wheel" id="wheel" aria-label="Colour wheel: drag the dots"><svg id="wheel-lines"></svg></div>
+      <div class="wheel-modes" id="harmony-row" hidden>
+        <select id="harmony" aria-label="Harmony">
+          <option value="180">Complementary (opposite)</option>
+          <option value="30">Analogous (neighbour)</option>
+          <option value="120">Triadic (a third round)</option>
+          <option value="150">Split complementary</option>
+          <option value="90">Square (a quarter round)</option>
+          <option value="0">Monochrome (same hue)</option>
+        </select>
+      </div>
+      <div class="wheel-info"><span class="contrast none" style="display:none"></span><span>Selected: <b id="wheel-sel">Accent</b></span><input class="hex" id="wheel-hex" spellcheck="false" aria-label="Selected colour, hex"></div>
+      <div class="pk-sl" style="grid-template-columns:14px 1fr 52px"><span>L</span><input type="range" id="wheel-l" min="0" max="100" aria-label="Lightness of the selected colour"><input type="number" id="wheel-l-n" min="0" max="100" aria-label="Lightness value"></div>
+      <p class="small" id="wheel-tip">Drag a dot round for hue, in and out for saturation. Linked: the rest of the palette turns along.</p>
+    </div>
 
     <h2>Colours</h2>
     <div id="groups"></div>
@@ -234,6 +309,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12
       <label class="check" style="margin:0"><input type="checkbox" id="framed"> Framed Panels</label>
       <label class="check" style="margin:0"><input type="checkbox" id="show-menus" checked> Menu and dialog</label>
       <span class="spacer"></span>
+      <span class="small" style="margin:0">Click any part of the window to change its colours</span>
       <span class="small" id="previewing" style="margin:0">Showing dark mode</span>
     </div>
 
@@ -311,6 +387,23 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12
   </section>
 </main>
 
+<div class="picker" id="picker" hidden role="dialog" aria-label="Colour picker">
+  <div class="ph"><span id="picker-title"></span><button id="picker-close" aria-label="Close">×</button></div>
+  <div class="pk-tabs" id="pk-tabs"></div>
+  <div class="pk-plane" id="pk-plane" tabindex="0" aria-label="Saturation (across) and lightness (up and down)"><div class="pk-thumb" id="pk-plane-thumb"></div></div>
+  <div class="pk-hue" id="pk-hue" tabindex="0" aria-label="Hue"><div class="pk-thumb" id="pk-hue-thumb"></div></div>
+  <div class="pk-sl"><span>H</span><input type="range" id="pk-h" min="0" max="360" aria-label="Hue"><input type="number" id="pk-h-n" min="0" max="360" aria-label="Hue value"></div>
+  <div class="pk-sl"><span>S</span><input type="range" id="pk-s" min="0" max="100" aria-label="Saturation"><input type="number" id="pk-s-n" min="0" max="100" aria-label="Saturation value"></div>
+  <div class="pk-sl"><span>L</span><input type="range" id="pk-l" min="0" max="100" aria-label="Lightness"><input type="number" id="pk-l-n" min="0" max="100" aria-label="Lightness value"></div>
+  <div class="pk-row">
+    <div class="pk-preview" title="Before and after"><i id="pk-before"></i><i id="pk-after"></i></div>
+    <input class="hex" id="pk-hex" spellcheck="false" aria-label="Hex">
+    <span class="contrast none" id="pk-contrast"></span>
+    <button class="pk-icon" id="pk-drop" title="Pick a colour from the screen" aria-label="Pick from the screen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9.5 3.5 3 3M11 2a1.6 1.6 0 0 1 2.3 2.3l-1.2 1.2-2.3-2.3zM9.8 4.7 3.5 11 3 13l2-.5 6.3-6.3"/></svg></button>
+  </div>
+  <div class="pk-swatches" id="pk-swatches" aria-label="Colours of this theme"></div>
+  <p class="tip" id="picker-tip"></p>
+</div>
 <div class="drop" id="drop">Drop a Mako theme (.css) to open it</div>
 <div class="toast" id="toast"></div>
 <dialog id="paste-dialog">
@@ -533,15 +626,13 @@ function buildGroups() {
       row.className = "color"; row.dataset.key = key;
       row.innerHTML = `<label for="c-${key}">${label}</label>` +
         (optional ? `<input type="checkbox" id="o-${key}" title="Set your own (otherwise Mako's: a little darker than the files)" style="accent-color:var(--accent-bg)">` : `<span class="contrast none" id="r-${key}"></span>`) +
-        `<input type="color" id="c-${key}" aria-label="${g.title}: ${label}"><input class="hex" id="h-${key}" spellcheck="false" aria-label="${g.title}: ${label}, hex">`;
+        `<button class="swatch" id="c-${key}" aria-label="${g.title}: ${label}"></button><input class="hex" id="h-${key}" spellcheck="false" aria-label="${g.title}: ${label}, hex">`;
       box.appendChild(det).appendChild(row);
-      const set = v => {
-        if (key === "mako-tile-bg") { state.tile[curMode()] = v; $("o-" + key).checked = true; }
-        else cur()[key] = v;
-        if (state.same && key !== "mako-tile-bg") state.light[key] = v;
-        update();
-      };
-      $("c-" + key).addEventListener("input", e => set(e.target.value));
+      const set = v => setColor(key, v);
+      $("c-" + key).addEventListener("click", e => {
+        const r = e.currentTarget.getBoundingClientRect();
+        openPicker({ title: g.title, keys: [[key, label]] }, r.right + 4, r.top - 40);
+      });
       $("h-" + key).addEventListener("change", e => { set(norm(e.target.value)); });
       if (optional) $("o-" + key).addEventListener("change", e => {
         state.tile[curMode()] = e.target.checked ? norm(getComputedStyle($("mako")).getPropertyValue("--mako-tile-bg")) || cur()["view-bg-color"] : "";
@@ -550,6 +641,26 @@ function buildGroups() {
       row.dataset.against = against || "";
     }
   }
+}
+
+const quick = { "q-base": "#1e2030", "q-accent": "#82aaff" };
+function setColor(key, v) {
+  if (key in quick) { quick[key] = v; $("c-" + key).style.background = v; syncPicker(); return; }
+  if (key === "mako-tile-bg") state.tile[curMode()] = v;
+  else cur()[key] = v;
+  if (state.same && key !== "mako-tile-bg") state.light[key] = v;
+  update();
+  syncPicker();
+}
+function setMany(values) {
+  Object.assign(cur(), values);
+  if (state.same) Object.assign(state.light, values);
+  update();
+  syncPicker();
+}
+function colorOf(key) {
+  if (key in quick) return quick[key];
+  return key === "mako-tile-bg" ? (state.tile[curMode()] || mix(cur()["view-bg-color"], "#000000", .12)) : cur()[key];
 }
 
 function syncAll() {
@@ -563,8 +674,10 @@ function syncAll() {
   $("x-radius").value = state.x.radius ?? 14;
   $("x-radius-v").textContent = ($("x-radius").value) + " px";
   $("custom").value = state.custom;
-  $("q-base").value = cur()["view-bg-color"];
-  $("q-accent").value = cur()["accent-bg-color"];
+  quick["q-base"] = cur()["view-bg-color"];
+  quick["q-accent"] = cur()["accent-bg-color"];
+  $("c-q-base").style.background = quick["q-base"];
+  $("c-q-accent").style.background = quick["q-accent"];
   update();
 }
 
@@ -575,7 +688,7 @@ function update() {
   for (const row of document.querySelectorAll(".color[data-key]")) {
     const k = row.dataset.key;
     const v = k === "mako-tile-bg" ? (tile || mix(vars["view-bg-color"], "#000000", .12)) : vars[k];
-    $("c-" + k).value = v;
+    $("c-" + k).style.background = v;
     if (document.activeElement !== $("h-" + k)) $("h-" + k).value = v;
     if (k === "mako-tile-bg") { $("o-" + k).checked = !!tile; row.style.opacity = tile ? 1 : .55; continue; }
     const r = $("r-" + k), against = row.dataset.against;
@@ -602,6 +715,7 @@ function update() {
   $("mk-pop").hidden = $("mk-dialog").hidden = !$("show-menus").checked;
   $("previewing").textContent = state.same ? "Showing both modes (same colours)" : "Showing " + m + " mode";
   $("css-pane").textContent = cssText();
+  if (typeof renderWheel === "function" && $("wheel")) renderWheel();
   save();
 }
 
@@ -648,10 +762,10 @@ $("same").addEventListener("change", e => {
   if (state.same) { state.light = { ...state[mode] }; state.dark = { ...state.light }; state.tile.light = state.tile.dark = state.tile[mode]; }
   update();
 });
-$("mode-dark").onclick = () => { mode = "dark"; syncAll(); };
-$("mode-light").onclick = () => { mode = "light"; syncAll(); };
+$("mode-dark").onclick = () => { mode = "dark"; syncAll(); syncPicker(); };
+$("mode-light").onclick = () => { mode = "light"; syncAll(); syncPicker(); };
 $("derive").onclick = () => {
-  const v = derive($("q-base").value, $("q-accent").value, curMode());
+  const v = derive(quick["q-base"], quick["q-accent"], curMode());
   Object.assign(cur(), v); if (state.same) Object.assign(state.light, v);
   update(); toast("Colours filled in for " + (state.same ? "both modes" : curMode() + " mode"));
 };
@@ -695,7 +809,7 @@ function fillPreview() {
                  ["md", "field-notes-02.md", "15 bytes"], ["img", "great-white.jpg", "46.2 kB"], ["md", "field-notes-03.md", "15 bytes"],
                  ["img", "hammerhead.png", "2.1 MB"], ["md", "plankton.md", "9 bytes"]];
   const icon = t => t === "folder"
-    ? `<span class="mk-thumb" style="background:var(--accent-bg-color);border-radius:3px 3px 4px 4px"></span>`
+    ? `<span class="mk-thumb mk-folder-ico" style="background:var(--accent-bg-color);border-radius:3px 3px 4px 4px"></span>`
     : t === "img" ? `<span class="mk-thumb" style="background:linear-gradient(135deg,#0d2b45,#3f88a6)"></span>`
     : `<span class="mk-thumb" style="background:color-mix(in srgb,currentColor 85%,transparent);width:18px;margin-left:2px;border-radius:2px 6px 2px 2px"></span>`;
   $("mk-list").innerHTML = files.map(([t, n, s, sel], i) =>
@@ -706,6 +820,351 @@ function fillPreview() {
     ? `<div class="mk-cell sel"><div class="mk-folder"></div>Sardine Run</div>`
     : `<div class="mk-cell"><div class="pic" style="background:${bg}">${st ? `<span class="stars">${st}</span>` : ""}</div>${n}</div>`).join("");
 }
+
+/* ---- Click a part of the preview to change its colours */
+const LABEL = Object.fromEntries(GROUPS.flatMap(g => g.items.map(([k, l]) => [k, l])));
+function filesSurface() {
+  return $("framed").checked
+    ? [["mako-tile-bg", "Panel card"], ["view-fg-color", "Text"]]
+    : [["view-bg-color", "Background"], ["view-fg-color", "Text"]];
+}
+// From the most specific part to the whole window.
+const PARTS = [
+  [".mk-switch", () => ({ title: "Switch", keys: [["accent-bg-color", "Accent fill"], ["accent-fg-color", "Knob"]] })],
+  [".mk-link", () => ({ title: "Link", keys: [["accent-color", "Accent as text"]] })],
+  [".mk-tab.cur", () => ({ title: "Current tab", keys: [["accent-bg-color", "Accent fill"], ["accent-fg-color", "Text on it"]] })],
+  [".mk-folder, .mk-folder-ico", () => ({ title: "Folder", keys: [["accent-bg-color", "Accent fill"]],
+     tip: "Folders take the accent unless Folder Colors gives them their own." })],
+  [".mk-dialog .r", () => ({ title: "Card in a dialog", keys: [["card-bg-color", "Background"], ["card-fg-color", "Text"]] })],
+  [".mk-dialog", () => ({ title: "Dialog", keys: [["dialog-bg-color", "Background"], ["dialog-fg-color", "Text"]] })],
+  [".mk-pop", () => ({ title: "Menu", keys: [["popover-bg-color", "Background"], ["popover-fg-color", "Text"]] })],
+  [".mk-card", () => ({ title: "Status card", keys: [["card-bg-color", "Background"], ["card-fg-color", "Text"]] })],
+  [".mk-file.sel, .mk-cell.sel", () => state.x.softsel
+     ? { title: "Selection", keys: [["accent-bg-color", "Accent (tints it)"]] }
+     : { title: "Selection", keys: filesSurface(), tip: "A shade of the text colour. “Accent-tinted selection” under Beyond colours uses the accent." }],
+  [".mk-side", () => ({ title: "Sidebar", keys: [["mako-sidebar", "Background"], ["sidebar-fg-color", "Text"]] })],
+  [".mk-hb", () => state.x.headerbar
+     ? { title: "Header bar", keys: [["headerbar-bg-color", "Background"], ["headerbar-fg-color", "Text"]] }
+     : $("framed").checked
+       ? { title: "Header bar", keys: [["window-bg-color", "Window background"], ["window-fg-color", "Text"]], tip: "With Framed Panels it sits on the window. Turn on “Paint the header bar” to give it its own." }
+       : { title: "Header bar", keys: [["view-bg-color", "Files background"], ["view-fg-color", "Text"]], tip: "It shares the files' colour. Turn on “Paint the header bar” to give it its own." }],
+  [".mk-tile", () => ({ title: $("framed").checked ? "Panel" : "Files", keys: filesSurface() })],
+  [".mako", () => ({ title: "Window", keys: [["window-bg-color", "Background"], ["window-fg-color", "Text"]],
+     tip: "Shows between the panels with Framed Panels on." })],
+];
+let picked = null, hot = null;
+
+function partAt(el) {
+  for (const [sel, info] of PARTS) {
+    const node = el.closest(sel);
+    if (node && $("mako").contains(node)) return { node, ...info() };
+  }
+  return null;
+}
+
+/* ---- HSL */
+function toHsl(h) {
+  let [r, g, b] = rgbOf(h).map(v => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  let hue = 0, sat = 0;
+  if (d) {
+    sat = d / (1 - Math.abs(2 * l - 1));
+    hue = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    hue = (hue * 60 + 360) % 360;
+  }
+  return { h: hue, s: sat * 100, l: l * 100 };
+}
+function fromHsl(h, s, l) {
+  h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(100, s)) / 100; l = Math.max(0, Math.min(100, l)) / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return hex([r, g, b].map(v => (v + m) * 255));
+}
+
+/* ---- The picker: one colour at a time, tabs for a part's others */
+const PAIR = {};
+for (const g of GROUPS) for (const [k, , against] of g.items) if (against) { PAIR[k] = against; PAIR[against] = PAIR[against] || k; }
+const pk = { key: null, h: 0, s: 0, l: 0, before: "#000000" };
+
+function pickerShow(key) {
+  pk.key = key;
+  Object.assign(pk, toHsl(colorOf(key)));
+  pk.before = colorOf(key);
+  for (const b of $("pk-tabs").children) b.setAttribute("aria-pressed", String(b.dataset.key === key));
+  pickerPaint();
+}
+function pickerSet(h, s, l) {
+  pk.h = h; pk.s = s; pk.l = l;
+  setColor(pk.key, fromHsl(h, s, l));
+  pickerPaint();
+}
+function pickerPaint() {
+  const { h, s, l } = pk, v = colorOf(pk.key);
+  $("pk-plane").style.background = `linear-gradient(to bottom, #fff, transparent 50%, transparent 50%, #000), linear-gradient(to right, hsl(${h} 0% 50%), hsl(${h} 100% 50%))`;
+  $("pk-plane-thumb").style.left = s + "%";
+  $("pk-plane-thumb").style.top = (100 - l) + "%";
+  $("pk-plane-thumb").style.background = v;
+  $("pk-hue-thumb").style.left = (h / 360 * 100) + "%";
+  $("pk-hue-thumb").style.background = `hsl(${h} 100% 50%)`;
+  const track = (id, stops) => $(id).style.background = `linear-gradient(90deg, ${stops})`;
+  track("pk-h", "hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%)");
+  track("pk-s", `hsl(${h} 0% ${l}%), hsl(${h} 100% ${l}%)`);
+  track("pk-l", `#000, hsl(${h} ${s}% 50%), #fff`);
+  for (const [id, val] of [["h", h], ["s", s], ["l", l]]) {
+    $("pk-" + id).value = Math.round(val);
+    if (document.activeElement !== $("pk-" + id + "-n")) $("pk-" + id + "-n").value = Math.round(val);
+  }
+  if (document.activeElement !== $("pk-hex")) $("pk-hex").value = v;
+  $("pk-before").style.background = pk.before;
+  $("pk-after").style.background = v;
+  for (const b of $("pk-tabs").children) b.firstChild.style.background = colorOf(b.dataset.key);
+  const pair = PAIR[pk.key], badge = $("pk-contrast");
+  if (pair && !(pk.key in quick)) {
+    const c = ratio(v, colorOf(pair));
+    badge.textContent = c.toFixed(1) + ":1";
+    badge.className = "contrast " + (c >= 4.5 ? "ok" : c >= 3 ? "mid" : "bad");
+    badge.title = "Contrast with " + (LABEL[pair] || pair).toLowerCase() + ": " + (c >= 4.5 ? "easy to read" : c >= 3 ? "large text only" : "hard to read");
+  } else badge.className = "contrast none";
+  const seen = new Set(), sw = $("pk-swatches"); sw.innerHTML = "";
+  for (const k of COLOR_KEYS) {
+    const c = cur()[k]; if (seen.has(c)) continue; seen.add(c);
+    const b = document.createElement("button"); b.style.background = c; b.title = (LABEL[k] || k) + " " + c;
+    b.onclick = () => { Object.assign(pk, toHsl(c)); setColor(pk.key, c); pickerPaint(); };
+    sw.appendChild(b);
+  }
+}
+function syncPicker() {
+  if (!picked || $("picker").hidden || !pk.key) return;
+  // Changed elsewhere (the side panel, the wheel): follow it, but keep the
+  // hue of greys the picker set itself.
+  if (fromHsl(pk.h, pk.s, pk.l) !== colorOf(pk.key)) Object.assign(pk, toHsl(colorOf(pk.key)));
+  pickerPaint();
+}
+function openPicker(part, x, y) {
+  picked = part;
+  $("picker-title").textContent = part.title;
+  $("picker-tip").textContent = part.tip || "";
+  $("picker-tip").hidden = !part.tip;
+  const tabs = $("pk-tabs"); tabs.innerHTML = ""; tabs.hidden = part.keys.length < 2;
+  for (const [key, label] of part.keys) {
+    const b = document.createElement("button");
+    b.dataset.key = key; b.innerHTML = "<i></i>"; b.appendChild(document.createTextNode(label));
+    b.onclick = () => pickerShow(key);
+    tabs.appendChild(b);
+  }
+  const box = $("picker"); box.hidden = false;
+  pickerShow(part.keys[0][0]);
+  const r = box.getBoundingClientRect();
+  box.style.left = Math.max(8, Math.min(x + 12, innerWidth - r.width - 8)) + "px";
+  box.style.top = Math.max(8, Math.min(y + 12, innerHeight - r.height - 8)) + "px";
+  $("pk-plane").focus({ preventScroll: true });
+}
+function closePicker() { $("picker").hidden = true; picked = null; pk.key = null; }
+
+function drag(el, onMove) {
+  el.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    const move = ev => { const r = el.getBoundingClientRect(); onMove((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); };
+    move(e);
+    const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); };
+    el.addEventListener("pointermove", move); el.addEventListener("pointerup", up);
+  });
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+drag($("pk-plane"), (x, y) => pickerSet(pk.h, clamp(x, 0, 1) * 100, (1 - clamp(y, 0, 1)) * 100));
+drag($("pk-hue"), x => pickerSet(clamp(x, 0, 1) * 360, pk.s, pk.l));
+$("pk-plane").addEventListener("keydown", e => {
+  const step = e.shiftKey ? 10 : 1, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+  if (d) { e.preventDefault(); pickerSet(pk.h, clamp(pk.s + d[0], 0, 100), clamp(pk.l + d[1], 0, 100)); }
+});
+$("pk-hue").addEventListener("keydown", e => {
+  const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (d) { e.preventDefault(); pickerSet((pk.h + d * (e.shiftKey ? 15 : 1) + 360) % 360, pk.s, pk.l); }
+});
+for (const id of ["h", "s", "l"]) {
+  const apply = v => { const n = { h: pk.h, s: pk.s, l: pk.l }; n[id] = +v; pickerSet(n.h, n.s, n.l); };
+  $("pk-" + id).addEventListener("input", e => apply(e.target.value));
+  $("pk-" + id + "-n").addEventListener("change", e => apply(e.target.value));
+}
+$("pk-hex").addEventListener("change", e => { const v = norm(e.target.value); Object.assign(pk, toHsl(v)); setColor(pk.key, v); pickerPaint(); });
+$("pk-drop").hidden = !("EyeDropper" in window);
+$("pk-drop").onclick = () => new EyeDropper().open().then(r => { const v = norm(r.sRGBHex); Object.assign(pk, toHsl(v)); setColor(pk.key, v); pickerPaint(); }, () => {});
+for (const id of ["c-q-base", "c-q-accent"]) $(id).addEventListener("click", e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  openPicker({ title: id === "c-q-base" ? "Quick start: base" : "Quick start: accent", keys: [[id.slice(2), id === "c-q-base" ? "Base" : "Accent"]] }, r.right + 4, r.top - 40);
+});
+
+$("mako").addEventListener("mousemove", e => {
+  const part = partAt(e.target), node = part && part.node;
+  if (node === hot) return;
+  if (hot) hot.classList.remove("mk-hot");
+  hot = node; if (hot && hot !== $("mako")) hot.classList.add("mk-hot");
+  $("mako").title = part ? part.title + ": click to change" : "";
+});
+$("mako").addEventListener("mouseleave", () => { if (hot) hot.classList.remove("mk-hot"); hot = null; });
+$("mako").addEventListener("click", e => { const part = partAt(e.target); if (part) { e.stopPropagation(); openPicker(part, e.clientX, e.clientY); } });
+$("picker-close").onclick = closePicker;
+document.addEventListener("pointerdown", e => {
+  if ($("picker").hidden || $("picker").contains(e.target)) return;
+  if (e.target.closest(".swatch") || e.target.closest("#mako")) return;   // they open it themselves
+  closePicker();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePicker(); });
+
+
+/* ---- The colour wheel: the palette's main colours as dots */
+const WHEEL = [["view-bg-color", "Files"], ["mako-sidebar", "Sidebar"], ["window-bg-color", "Window"],
+               ["popover-bg-color", "Menus"], ["view-fg-color", "Text"], ["accent-bg-color", "Accent"]];
+const ACCENTS = ["accent-bg-color", "accent-color"];
+let wheelMode = "linked", wheelSel = "accent-bg-color", wheelStart = null, harmonySign = 1;
+const offset = () => harmonySign * +$("harmony").value;
+
+function wheelXY(h, s) {
+  const a = h * Math.PI / 180, r = s / 100 * 50;
+  return [50 + r * Math.sin(a), 50 - r * Math.cos(a)];
+}
+function renderWheel() {
+  const w = $("wheel"), svg = $("wheel-lines");
+  w.querySelectorAll(".wdot").forEach(d => d.remove());
+  let lines = "";
+  const base = toHsl(cur()["view-bg-color"]);
+  if (wheelMode === "harmony") {
+    const o = offset(), acc = toHsl(cur()["accent-bg-color"]);
+    const r = Math.max(acc.s, 35);
+    const v = Math.abs(o);
+    const ghosts = v === 90 ? [90, 180, 270] : v === 120 || v === 150 || v === 30 ? [v, -v] : v === 0 ? [] : [180];
+    for (const g of ghosts) {
+      const [x, y] = wheelXY(base.h + g, r);
+      lines += `<line x1="50%" y1="50%" x2="${x}%" y2="${y}%" stroke="#fff" stroke-opacity=".45" stroke-dasharray="3 3"/>`;
+      const d = document.createElement("div");
+      d.className = "wdot small ghost"; d.style.left = x + "%"; d.style.top = y + "%";
+      d.title = "Move the accent here"; d.dataset.ghost = String(g);
+      w.appendChild(d);
+    }
+  }
+  // Dots on top of each other (greys sit near the middle) fan out a little,
+  // so each can be grabbed; their lines still point at the true place.
+  const placed = [];
+  for (const [key, label] of WHEEL) {
+    const c = cur()[key], { h, s } = toHsl(c), [tx, ty] = wheelXY(h, s);
+    let x = tx, y = ty;
+    for (let n = 0; n < 12 && placed.some(([px, py]) => Math.hypot(px - x, py - y) < 7); n++) {
+      const a = n * 2.4; x = tx + Math.cos(a) * (4 + n * 1.2); y = ty + Math.sin(a) * (4 + n * 1.2);
+    }
+    placed.push([x, y]);
+    lines += `<line x1="50%" y1="50%" x2="${x}%" y2="${y}%" stroke="#fff" stroke-opacity="${key === wheelSel ? .8 : .3}" stroke-width="${key === wheelSel ? 1.5 : 1}"/>`;
+    const d = document.createElement("div");
+    d.className = "wdot" + (key === wheelSel ? " sel" : "") + (key === "accent-bg-color" || key === "view-bg-color" ? "" : " small");
+    d.style.left = x + "%"; d.style.top = y + "%"; d.style.background = c;
+    d.dataset.key = key; d.title = label + " " + c + " — drag; double-click for the full picker";
+    if (key === wheelSel || key === "accent-bg-color" || key === "view-bg-color") d.innerHTML = `<span>${label}</span>`;
+    w.appendChild(d);
+  }
+  svg.innerHTML = lines;
+  const sel = cur()[wheelSel], hsl = toHsl(sel);
+  $("wheel-sel").textContent = WHEEL.find(r => r[0] === wheelSel)[1];
+  if (document.activeElement !== $("wheel-hex")) $("wheel-hex").value = sel;
+  $("wheel-l").value = Math.round(hsl.l);
+  if (document.activeElement !== $("wheel-l-n")) $("wheel-l-n").value = Math.round(hsl.l);
+  $("wheel-l").style.background = `linear-gradient(90deg, #000, hsl(${hsl.h} ${hsl.s}% 50%), #fff)`;
+}
+
+// The new palette for a dot moved to hue h, saturation s, from the colours
+// as they were when the drag began.
+function wheelApply(key, h, s) {
+  const start = wheelStart || Object.fromEntries(COLOR_KEYS.map(k => [k, toHsl(cur()[k])]));
+  const out = {};
+  const was = start[key];
+  if (wheelMode === "free") {
+    out[key] = fromHsl(h, s, was.l);
+  } else if (wheelMode === "linked") {
+    const dh = h - was.h, f = was.s > 2 ? s / was.s : null;
+    for (const k of COLOR_KEYS) {
+      const c = start[k];
+      if (c.s < 1.5 && k !== key) continue;          // greys stay grey
+      out[k] = fromHsl(c.h + dh, k === key ? s : f ? Math.min(100, c.s * f) : c.s, c.l);
+    }
+  } else {
+    const o = offset(), isAccent = ACCENTS.includes(key);
+    const baseH = isAccent ? h - o : h;
+    for (const k of COLOR_KEYS) {
+      if (k === "accent-fg-color") continue;
+      const c = start[k], accent = ACCENTS.includes(k);
+      if (c.s < 1.5 && k !== key) continue;
+      out[k] = fromHsl(accent ? baseH + o : baseH, k === key ? s : c.s, c.l);
+    }
+  }
+  setMany(out);
+}
+
+(() => {
+  const w = $("wheel");
+  w.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    const r = w.getBoundingClientRect();
+    const at = ev => {
+      const dx = (ev.clientX - r.left) / r.width * 100 - 50, dy = (ev.clientY - r.top) / r.height * 100 - 50;
+      return [(Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360, Math.min(100, Math.hypot(dx, dy) / 50 * 100)];
+    };
+    if (e.target.dataset.ghost !== undefined) {
+      // A dashed ring: the accent goes there (the far side flips the rule).
+      const g = +e.target.dataset.ghost, base = toHsl(cur()["view-bg-color"]);
+      harmonySign = 1;
+      if ([30, 90, 120, 150, 180].includes(Math.abs(g))) { $("harmony").value = String(Math.abs(g)); harmonySign = g < 0 ? -1 : 1; }
+      else if (g === 270) { $("harmony").value = "90"; harmonySign = -1; }
+      wheelSel = "accent-bg-color"; wheelStart = null;
+      wheelApply("accent-bg-color", base.h + offset(), Math.max(toHsl(cur()["accent-bg-color"]).s, 35));
+      return;
+    }
+    // The dot pressed, or the nearest one.
+    let key = e.target.dataset.key;
+    if (!key) {
+      const [ph, ps] = at(e); let best = 1e9;
+      for (const [k] of WHEEL) {
+        const c = toHsl(cur()[k]), [x1, y1] = wheelXY(c.h, c.s), [x2, y2] = wheelXY(ph, ps);
+        const d = Math.hypot(x1 - x2, y1 - y2); if (d < best) { best = d; key = k; }
+      }
+      if (best > 9) { wheelSel = key; renderWheel(); return; }
+    }
+    e.preventDefault(); try { w.setPointerCapture(e.pointerId); } catch (err) {} w.classList.add("dragging");
+    wheelSel = key;
+    wheelStart = Object.fromEntries(COLOR_KEYS.map(k => [k, toHsl(cur()[k])]));
+    let moved = false;
+    const move = ev => { moved = true; const [h, s2] = at(ev); wheelApply(key, h, s2); };
+    const up = () => {
+      w.classList.remove("dragging"); wheelStart = null;
+      w.removeEventListener("pointermove", move); w.removeEventListener("pointerup", up);
+      if (!moved) renderWheel();
+    };
+    w.addEventListener("pointermove", move); w.addEventListener("pointerup", up);
+  });
+  w.addEventListener("dblclick", e => {
+    const key = e.target.dataset.key; if (!key) return;
+    openPicker({ title: WHEEL.find(r => r[0] === key)[1], keys: [[key, LABEL[key] || key]] }, e.clientX, e.clientY);
+  });
+  const setMode = m => {
+    wheelMode = m;
+    for (const x of ["linked", "harmony", "free"]) $("wm-" + x).setAttribute("aria-pressed", String(x === m));
+    $("harmony-row").hidden = m !== "harmony";
+    $("wheel-tip").textContent = {
+      linked: "Drag a dot round for hue, in and out for saturation. The rest of the palette turns along.",
+      harmony: "The accent keeps the harmony with the files' colour, and the backgrounds share its hue. Dashed rings are where the rule allows the accent.",
+      free: "Each dot moves on its own. Double-click one for the full picker.",
+    }[m];
+    if (m === "harmony") harmonize();
+    renderWheel();
+  };
+  const harmonize = () => { const b = toHsl(cur()["view-bg-color"]); wheelStart = null; wheelApply("view-bg-color", b.h, b.s); };
+  $("wm-linked").onclick = () => setMode("linked");
+  $("wm-harmony").onclick = () => setMode("harmony");
+  $("wm-free").onclick = () => setMode("free");
+  $("harmony").addEventListener("change", () => { harmonySign = 1; harmonize(); renderWheel(); });
+  const setL = v => { const c = toHsl(cur()[wheelSel]); setColor(wheelSel, fromHsl(c.h, c.s, +v)); };
+  $("wheel-l").addEventListener("input", e => setL(e.target.value));
+  $("wheel-l-n").addEventListener("change", e => setL(e.target.value));
+  $("wheel-hex").addEventListener("change", e => setColor(wheelSel, norm(e.target.value)));
+})();
 
 buildPresets();
 buildGroups();
