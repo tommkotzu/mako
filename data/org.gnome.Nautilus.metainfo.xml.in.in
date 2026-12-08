@@ -28,6 +28,11 @@
   <url type="vcs-browser">https://github.com/tommkotzu/mako</url>
   <launchable type="desktop-id">@appid@.desktop</launchable>
   <releases>
+    <release version="0.1.11" date="2026-12-08">
+      <description>
+        <p>Make your own colour theme in the online theme editor, with a live preview, and add it with Import Theme in Preferences.</p>
+      </description>
+    </release>
     <release version="0.1.10" date="2026-12-08">
       <description>
         <p>Quick Look and thumbnails for camera raw photos, Keynote, Pages and Numbers documents and macOS icons; binary property lists as text. HEIC, raw, PDF and iPhone video decoders now come with the package.</p>
