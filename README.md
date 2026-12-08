@@ -28,7 +28,7 @@ https://github.com/user-attachments/assets/1a1a578e-7426-485a-a1e6-026c1ab35ce3
 |---|---|
 | **Four views** | List, tree, Miller columns and grid: `Alt+1` … `Alt+4` |
 | **Tiles** | Split the window into panes, each with its own tabs: `F3` |
-| **Quick Look** | `Space` previews many files at once, plus video, PDF, EPUB and text |
+| **Quick Look** | `Space` previews many files at once, plus video, PDF, EPUB, text, HEIC, camera raw and Apple formats |
 | **Inspector** | Preview, rating, tags and details, dockable on any side: `Alt+E` |
 | **Ratings and tags** | Stored on the files, compatible with Dolphin |
 | **Jump to** | `Ctrl+E`: any folder, file, command or setting by name |
@@ -174,6 +174,13 @@ The flake also has `packages.<system>.default` (`mako-files`),
 ## Quick Look
 
 ![Quick Look on several photos](docs/media/quicklook.gif)
+
+Quick Look opens photos (JPEG, PNG, WebP, HEIC, AVIF, JPEG XL, TIFF, SVG
+and more), camera raw files (DNG, CR2, CR3, NEF, ARW, RAF, ORF, RW2…),
+Keynote, Pages and Numbers documents, macOS icons (.icns), video and
+audio, PDF, EPUB, text and property lists, binary ones included. Mako
+also adds thumbnails for raw, iWork and .icns files. Every decoder comes
+with the package, so nothing extra needs installing.
 
 ## Sidebar
 

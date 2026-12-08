@@ -11,6 +11,7 @@
 #include "nautilus-text-preview.h"
 
 #include "nautilus-file.h"
+#include "nautilus-preview-formats.h"
 
 struct _NautilusTextPreview
 {
@@ -107,6 +108,13 @@ on_read (GObject      *source,
 
     gsize size;
     const char *data = g_bytes_get_data (bytes, &size);
+    g_autofree char *plist = nautilus_preview_formats_bplist_to_xml ((const guint8 *) data, size);
+
+    if (plist != NULL)
+    {
+        show_text (self, plist, strlen (plist));
+        return;
+    }
 
     show_text (self, data, size);
 }

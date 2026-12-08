@@ -148,3 +148,15 @@ if appstreamcli.found()
 endif
 
 subdir('ontology')
+
+# Thumbnails for iWork documents, icon files and camera raw files
+# (src/mako-thumbnailer.c). Thumbnailers run sandboxed with only /usr
+# visible: packages for another prefix move both files under /usr.
+thumbnailer_conf = configuration_data()
+thumbnailer_conf.set('libexecdir', join_paths(prefix, get_option('libexecdir')))
+configure_file(
+  input: 'mako.thumbnailer.in',
+  output: 'mako.thumbnailer',
+  configuration: thumbnailer_conf,
+  install_dir: join_paths(datadir, 'thumbnailers')
+)

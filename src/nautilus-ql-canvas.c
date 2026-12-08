@@ -22,6 +22,7 @@
 #include "nautilus-file.h"
 #include "nautilus-image.h"
 #include "nautilus-labels.h"
+#include "nautilus-preview-formats.h"
 #include "nautilus-text-preview.h"
 
 /* Several items are laid out bento style: in rows of one height each,
@@ -794,19 +795,62 @@ on_image_loaded (GObject      *source,
     gly_image_next_frame_async (image, data->cancellable, on_frame_loaded, data);
 }
 
+/* A picture inside another file (iWork, icons, raw): glycin decodes it
+ * once it has been taken out. */
+static void
+on_embedded_extracted (GObject      *source,
+                       GAsyncResult *result,
+                       gpointer      user_data)
+{
+    LoadData *data = user_data;
+    g_autoptr (GError) error = NULL;
+    g_autoptr (GBytes) bytes = nautilus_preview_formats_extract_finish (result, &error);
+    g_autoptr (GlyLoader) loader = NULL;
+
+    if (bytes == NULL)
+    {
+        g_autoptr (NautilusQlCanvas) self = g_weak_ref_get (&data->canvas);
+        Item *item = self != NULL ? item_for_load (self, data->cancellable) : NULL;
+
+        if (item != NULL)
+        {
+            g_clear_object (&item->loading);
+            item->full_failed = TRUE;
+            gtk_widget_queue_allocate (GTK_WIDGET (self));
+            schedule_full_loads (self);
+        }
+        load_data_free (data);
+        return;
+    }
+
+    loader = gly_loader_new_for_bytes (bytes);
+    gly_loader_load_async (loader, data->cancellable, on_image_loaded, data);
+}
+
 static void
 start_full_load (NautilusQlCanvas *self,
                  Item             *item)
 {
     g_autoptr (GFile) location = nautilus_file_get_location (item->file);
-    g_autoptr (GlyLoader) loader = gly_loader_new (location);
+    const char *mime = nautilus_file_get_mime_type (item->file);
+    const char *name = nautilus_file_get_name (item->file);
     LoadData *data = g_new0 (LoadData, 1);
 
     item->loading = g_cancellable_new ();
     g_weak_ref_init (&data->canvas, self);
     data->cancellable = g_object_ref (item->loading);
 
-    gly_loader_load_async (loader, item->loading, on_image_loaded, data);
+    if (nautilus_preview_formats_embedded (mime, name))
+    {
+        nautilus_preview_formats_extract_async (location, mime, name, item->loading,
+                                                on_embedded_extracted, data);
+    }
+    else
+    {
+        g_autoptr (GlyLoader) loader = gly_loader_new (location);
+
+        gly_loader_load_async (loader, item->loading, on_image_loaded, data);
+    }
 }
 
 static gboolean
@@ -1337,6 +1381,16 @@ is_single_list (GList *files)
     return files != NULL && files->next == NULL;
 }
 
+gboolean
+nautilus_ql_canvas_shows (NautilusFile *file)
+{
+    const char *mime = nautilus_file_get_mime_type (file);
+    const char *name = nautilus_file_get_name (file);
+
+    return nautilus_file_is_regular_file (file) &&
+           (g_str_has_prefix (mime, "image/") || nautilus_preview_formats_embedded (mime, name));
+}
+
 void
 nautilus_ql_canvas_set_files (NautilusQlCanvas *self,
                               GList            *files)
@@ -1353,7 +1407,7 @@ nautilus_ql_canvas_set_files (NautilusQlCanvas *self,
         g_autoptr (GdkPaintable) icon = NULL;
 
         item->file = nautilus_file_ref (l->data);
-        item->is_picture = g_str_has_prefix (mime, "image/") && nautilus_file_is_regular_file (l->data);
+        item->is_picture = nautilus_ql_canvas_shows (l->data);
 
         /* Folders and the like: their icon, at the size of a thumbnail. */
         icon = nautilus_file_get_icon_paintable (item->file, PICTURE,

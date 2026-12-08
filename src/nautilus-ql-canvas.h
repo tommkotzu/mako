@@ -23,6 +23,10 @@ G_DECLARE_FINAL_TYPE (NautilusQlCanvas, nautilus_ql_canvas, NAUTILUS, QL_CANVAS,
  * "picture-loaded", the picture shown alone is in at full size. */
 GtkWidget    *nautilus_ql_canvas_new          (void);
 
+/* Whether a file is a picture the canvas shows at full size: an image,
+ * or a file with one inside (iWork, icons, camera raw). */
+gboolean      nautilus_ql_canvas_shows        (NautilusFile     *file);
+
 /* One file: shown alone, as a full-size picture if it is one. Several:
  * laid out in a grid, as thumbnails. */
 void          nautilus_ql_canvas_set_files    (NautilusQlCanvas *self,

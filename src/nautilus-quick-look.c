@@ -36,6 +36,7 @@
 #include "nautilus-mime-actions.h"
 #include "nautilus-epub-preview.h"
 #include "nautilus-pdf-preview.h"
+#include "nautilus-preview-formats.h"
 #include "nautilus-ql-canvas.h"
 #include "nautilus-text-preview.h"
 #include "nautilus-view-info.h"
@@ -442,9 +443,10 @@ show_current (NautilusQuickLook *self)
     else
     {
         const char *mime = nautilus_file_get_mime_type (file);
+        const char *name = nautilus_file_get_name (file);
         gboolean regular = nautilus_file_is_regular_file (file);
 
-        if (regular && g_str_has_prefix (mime, "image/"))
+        if (nautilus_ql_canvas_shows (file))
         {
             stop_media (self);
             nautilus_ql_canvas_set_files (self->canvas, &(GList){ .data = file });
@@ -466,7 +468,8 @@ show_current (NautilusQuickLook *self)
             nautilus_pdf_preview_set_file (self->pdf, file);
             gtk_stack_set_visible_child_name (self->stack, "pdf");
         }
-        else if (regular && nautilus_text_preview_handles (mime))
+        else if (regular && (nautilus_text_preview_handles (mime) ||
+                             nautilus_preview_formats_is_plist (mime, name)))
         {
             stop_media (self);
             nautilus_text_preview_set_file (self->text, file);

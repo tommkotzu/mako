@@ -252,6 +252,8 @@ libnautilus_sources = [
   'nautilus-epub-preview.h',
   'nautilus-pdf-preview.c',
   'nautilus-pdf-preview.h',
+  'nautilus-preview-formats.c',
+  'nautilus-preview-formats.h',
   'nautilus-ql-canvas.c',
   'nautilus-ql-canvas.h',
   'nautilus-quick-look.c',
@@ -367,4 +369,19 @@ executable(
     libadwaita,
   ],
   install: true
+)
+
+executable(
+  'mako-thumbnailer',
+  'mako-thumbnailer.c',
+  'nautilus-preview-formats.c',
+  include_directories: nautilus_include_dirs,
+  dependencies: [
+    dependency('gdk-pixbuf-2.0'),
+    gio_unix,
+    gmodule,
+    libarchive,
+  ],
+  install: true,
+  install_dir: get_option('libexecdir')
 )

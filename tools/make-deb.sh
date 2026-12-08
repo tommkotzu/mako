@@ -41,6 +41,15 @@ rm -rf "$O/applications" "$O/dbus-1" "$O/gnome-shell" "$O/icons" \
        "$O/metainfo" "$ROOT$P/include" "$ROOT$P/lib/x86_64-linux-gnu/pkgconfig"
 glib-compile-schemas "$O/glib-2.0/schemas"
 
+# The thumbnailer (iWork, .icns, camera raw) runs sandboxed with only /usr
+# visible, so it goes under /usr, where GNOME Files and the file chooser
+# use it too.
+mkdir -p "$ROOT/usr/libexec/mako" "$ROOT/usr/share/thumbnailers"
+mv "$ROOT$P/libexec/mako-thumbnailer" "$ROOT/usr/libexec/mako/"
+sed -e "s|$P/libexec/mako-thumbnailer|/usr/libexec/mako/mako-thumbnailer|g" \
+    "$O/thumbnailers/mako.thumbnailer" > "$ROOT/usr/share/thumbnailers/mako.thumbnailer"
+rm -rf "$O/thumbnailers"
+
 # Updates: Mako's apt repository and the key it is signed with, so a new
 # version comes through Software Updater and apt upgrade (tools/publish-apt.sh).
 mkdir -p "$ROOT/usr/share/keyrings" "$ROOT/etc/apt/sources.list.d"
@@ -71,6 +80,7 @@ printf 'Source: mako\n\nPackage: mako\nArchitecture: any\n' > "$WORK/debian/cont
 DEPS=$(cd "$WORK" && \
     dpkg-shlibdeps -O --ignore-missing-info -l"$ROOT$P/lib/x86_64-linux-gnu" \
     "$ROOT$P/bin/nautilus" "$ROOT$P/bin/nautilus-autorun-software" \
+    "$ROOT/usr/libexec/mako/mako-thumbnailer" \
     | sed -n 's/^shlibs:Depends=//p' \
     | sed -E 's/libnautilus-extension4 \([^)]*\), //')
 # Mako needs newer GTK and libadwaita than the symbols alone show.
@@ -78,6 +88,10 @@ DEPS=$(echo "$DEPS" | sed -E 's/libadwaita-1-0 \([^)]*\)/libadwaita-1-0 (>= 1.9)
 find "$ROOT" -type d -exec chmod 755 {} +
 find "$ROOT" -type f ! -perm -u+x -exec chmod 644 {} +
 
+# Every file format Quick Look shows needs its decoder installed, not
+# just suggested: Poppler (PDF) and LibRaw (camera raw) are opened at run
+# time, HEIC needs libheif's HEVC plugin (only suggested by libheif), and
+# iPhone videos (H.264/HEVC/ProRes) need GStreamer's libav decoders.
 mkdir -p "$ROOT/DEBIAN"
 cat > "$ROOT/DEBIAN/control" <<EOF
 Package: mako
@@ -85,8 +99,9 @@ Version: $VERSION
 Architecture: amd64
 Maintainer: tommkotzu <tommkotzu@users.noreply.github.com>
 Installed-Size: $(du -sk "$ROOT" | cut -f1)
-Depends: $DEPS, gsettings-desktop-schemas, gstreamer1.0-plugins-good
-Recommends: gstreamer1.0-libav, localsearch, libpoppler-glib8t64
+Depends: $DEPS, gsettings-desktop-schemas, gstreamer1.0-plugins-good, gstreamer1.0-libav,
+ libheif-plugin-libde265, libpoppler-glib8t64, libraw23t64
+Recommends: localsearch
 Section: gnome
 Priority: optional
 Homepage: https://github.com/tommkotzu/mako
