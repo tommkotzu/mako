@@ -24,6 +24,8 @@ cd "$WORK"
 
 git clone -q --depth 1 "https://github.com/$REPO.git" site 2>/dev/null || mkdir site
 rm -rf site/.git
+# git keeps no empty folders, and ostree needs these.
+[ -f site/repo/config ] && mkdir -p site/repo/{refs/heads,refs/mirrors,refs/remotes,objects,tmp,extensions,state}
 
 flatpak run --filesystem="$SRC" --filesystem="$GNUPGHOME" --env=GNUPGHOME="$GNUPGHOME" \
     --command=bash org.flatpak.Builder -euo pipefail -c '
@@ -34,6 +36,8 @@ flatpak run --filesystem="$SRC" --filesystem="$GNUPGHOME" --env=GNUPGHOME="$GNUP
       app/'$APP'/x86_64/stable runtime/'$APP'.Locale/x86_64/stable
   flatpak build-update-repo --title=Mako --default-branch=stable \
       --gpg-sign="$3" --generate-static-deltas --prune --prune-depth=1 site/repo
+  # The agent signing started would keep the sandbox open.
+  gpgconf --kill gpg-agent
 ' _ "$WORK" "$SRC" "$FPR"
 
 B64=$(base64 -w0 "$KEY")
