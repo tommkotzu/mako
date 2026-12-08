@@ -19,7 +19,9 @@ depends=(
   gnome-autoar
   gnome-desktop-4
   gsettings-desktop-schemas
+  gst-libav
   gst-plugins-base-libs
+  gst-plugins-good
   gtk4
   gvfs
   icu
@@ -27,16 +29,18 @@ depends=(
   libadwaita
   libarchive
   libcloudproviders
+  libheif
   libportal-gtk4
+  libraw
   libxml2
+  poppler-glib
   tinysparql
 )
 makedepends=(git meson blueprint-compiler appstream desktop-file-utils)
+# Quick Look's decoders are real dependencies: Poppler and LibRaw are
+# opened at run time, so nothing would pull them in otherwise.
 optdepends=(
   'localsearch: search file contents and the Ctrl+E folder jump'
-  'gst-plugins-good: video and audio in Quick Look'
-  'gst-libav: more video formats in Quick Look'
-  'poppler-glib: PDF pages in Quick Look'
 )
 provides=(mako-files)
 conflicts=(mako-files)
@@ -73,6 +77,13 @@ package() {
   rm -rf "$o"/{applications,dbus-1,gnome-shell,icons,metainfo} \
     "$pkgdir$_prefix/include" "$pkgdir$_prefix/lib/pkgconfig"
   glib-compile-schemas "$o/glib-2.0/schemas"
+
+  # The thumbnailer runs sandboxed with only /usr visible.
+  install -Dm755 "$pkgdir$_prefix/libexec/mako-thumbnailer" "$pkgdir/usr/lib/mako/mako-thumbnailer"
+  install -d "$pkgdir/usr/share/thumbnailers"
+  sed "s|$_prefix/libexec/mako-thumbnailer|/usr/lib/mako/mako-thumbnailer|g" "$o/thumbnailers/mako.thumbnailer" \
+    > "$pkgdir/usr/share/thumbnailers/mako.thumbnailer"
+  rm -rf "$pkgdir$_prefix/libexec/mako-thumbnailer" "$o/thumbnailers"
 
   cat > "$pkgdir/usr/bin/mako-files" <<LAUNCHER
 #!/bin/sh
