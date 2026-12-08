@@ -33,4 +33,10 @@ GFile       *nautilus_custom_themes_get_folder    (void);
  * returns its file. */
 GFile       *nautilus_custom_themes_new_from_template (GError **error);
 
+/* Copies a theme file into the folder (under a new name if one is taken
+ * by a different theme) and returns the copy. Refuses files without
+ * .mako-theme rules. */
+GFile       *nautilus_custom_themes_import        (GFile   *source,
+                                                   GError **error);
+
 G_END_DECLS

@@ -3,7 +3,15 @@
 Mako comes with 14 colour themes (Preferences → Appearance → Color Theme).
 You can make your own too: a theme is one small CSS file.
 
-## Make a theme
+## Make a theme online
+
+The **[theme editor](https://tommkotzu.github.io/mako/theme/)** shows a
+Mako window in your colours as you pick them, starting from any built-in
+theme. Download the `.css` and add it with **Preferences → Appearance →
+Import Theme**. It opens theme files too (Import .css), and **Copy link**
+gives a link that holds the whole theme, to share or to come back to.
+
+## Make a theme by hand
 
 1. Open **Preferences → Appearance** and click **New Theme**. Mako copies
    [`template.css`](template.css) to `~/.config/mako/themes/my-theme.css`
@@ -13,8 +21,8 @@ You can make your own too: a theme is one small CSS file.
 3. Give it a name on the `Name:` line at the top. It shows under that name
    in the picker, with a small preview in its colours.
 
-To use someone else's theme, drop the `.css` file into
-`~/.config/mako/themes/`. **Open Themes Folder** in Preferences takes you
+To use someone else's theme, click **Import Theme** in Preferences, or
+drop the `.css` file into `~/.config/mako/themes/`. **Open Themes Folder** in Preferences takes you
 there.
 
 ## What goes in the file

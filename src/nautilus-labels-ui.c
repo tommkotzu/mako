@@ -872,23 +872,112 @@ on_open_themes_folder (GtkButton *button)
                                              NAUTILUS_OPEN_FLAG_NEW_WINDOW, NULL, NULL);
 }
 
+#define THEME_EDITOR_URL "https://tommkotzu.github.io/mako/theme/"
+
+static void
+theme_toast (GtkWidget  *widget,
+             const char *text)
+{
+    GtkWidget *dialog = gtk_widget_get_ancestor (widget, ADW_TYPE_PREFERENCES_DIALOG);
+
+    if (dialog != NULL)
+    {
+        adw_preferences_dialog_add_toast (ADW_PREFERENCES_DIALOG (dialog), adw_toast_new (text));
+    }
+    else
+    {
+        g_warning ("%s", text);
+    }
+}
+
+static void
+on_theme_file_chosen (GObject      *source,
+                      GAsyncResult *result,
+                      gpointer      user_data)
+{
+    g_autoptr (GtkWidget) button = user_data;
+    g_autoptr (GError) error = NULL;
+    g_autoptr (GFile) chosen = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source), result, &error);
+    g_autoptr (GFile) file = NULL;
+    g_autofree char *id = NULL;
+
+    if (chosen == NULL)
+    {
+        return;
+    }
+    file = nautilus_custom_themes_import (chosen, &error);
+    if (file == NULL)
+    {
+        theme_toast (button, error->message);
+        return;
+    }
+    id = g_file_get_basename (file);
+    id[strlen (id) - strlen (".css")] = '\0';
+    g_settings_set_string (nautilus_flier_settings (), "custom-theme", id);
+}
+
+static void
+on_import_theme (GtkButton *button)
+{
+    g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
+    g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
+    g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
+
+    gtk_file_filter_set_name (filter, _("Mako Themes"));
+    gtk_file_filter_add_suffix (filter, "css");
+    g_list_store_append (filters, filter);
+    gtk_file_dialog_set_title (dialog, _("Import Theme"));
+    gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
+    gtk_file_dialog_open (dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (button))), NULL,
+                          on_theme_file_chosen, g_object_ref (button));
+}
+
+static void
+on_theme_editor (GtkButton *button)
+{
+    g_autoptr (GtkUriLauncher) launcher = gtk_uri_launcher_new (THEME_EDITOR_URL);
+
+    gtk_uri_launcher_launch (launcher, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (button))), NULL, NULL, NULL);
+}
+
 static GtkWidget *
 theme_buttons_new (void)
 {
-    GtkWidget *box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
-    GtkWidget *add = gtk_button_new_with_mnemonic (_("_New Theme"));
-    GtkWidget *open = gtk_button_new_with_mnemonic (_("Open Themes _Folder"));
+    GtkWidget *box = gtk_flow_box_new ();
+    struct
+    {
+        const char *label;
+        const char *tooltip;
+        GCallback callback;
+    } buttons[] =
+    {
+        { N_("_New Theme"), N_("Start from a template that explains every color, and edit it: each save shows at once"),
+          G_CALLBACK (on_new_theme) },
+        { N_("_Import Theme…"), N_("Add a theme's .css file, such as one made in the online editor"),
+          G_CALLBACK (on_import_theme) },
+        { N_("Online _Editor"), N_("Design a theme in your browser with a live preview, then import it here"),
+          G_CALLBACK (on_theme_editor) },
+        { N_("Open Themes _Folder"), N_("Your themes live in ~/.config/mako/themes. Drop a theme's .css file there to add it"),
+          G_CALLBACK (on_open_themes_folder) },
+    };
 
-    gtk_widget_set_tooltip_text (add, _("Start from a template that explains every color, and edit it: each save shows at once"));
-    gtk_widget_set_tooltip_text (open, _("Your themes live in ~/.config/mako/themes. Drop a theme's .css file there to add it"));
-    gtk_widget_add_css_class (add, "pill");
-    gtk_widget_add_css_class (open, "pill");
+    gtk_flow_box_set_selection_mode (GTK_FLOW_BOX (box), GTK_SELECTION_NONE);
+    gtk_flow_box_set_homogeneous (GTK_FLOW_BOX (box), FALSE);
+    gtk_flow_box_set_max_children_per_line (GTK_FLOW_BOX (box), G_N_ELEMENTS (buttons));
+    gtk_flow_box_set_column_spacing (GTK_FLOW_BOX (box), 8);
+    gtk_flow_box_set_row_spacing (GTK_FLOW_BOX (box), 8);
     gtk_widget_set_halign (box, GTK_ALIGN_CENTER);
     gtk_widget_set_margin_top (box, 8);
-    g_signal_connect (add, "clicked", G_CALLBACK (on_new_theme), NULL);
-    g_signal_connect (open, "clicked", G_CALLBACK (on_open_themes_folder), NULL);
-    gtk_box_append (GTK_BOX (box), add);
-    gtk_box_append (GTK_BOX (box), open);
+    for (guint i = 0; i < G_N_ELEMENTS (buttons); i++)
+    {
+        GtkWidget *button = gtk_button_new_with_mnemonic (_(buttons[i].label));
+
+        gtk_widget_set_tooltip_text (button, _(buttons[i].tooltip));
+        gtk_widget_add_css_class (button, "pill");
+        g_signal_connect (button, "clicked", buttons[i].callback, NULL);
+        gtk_flow_box_append (GTK_FLOW_BOX (box), button);
+        gtk_widget_set_focusable (gtk_widget_get_parent (button), FALSE);
+    }
     return box;
 }
 

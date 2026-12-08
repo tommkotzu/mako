@@ -301,3 +301,78 @@ nautilus_custom_themes_new_from_template (GError **error)
     g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_EXISTS, _("Too many themes named “my-theme”"));
     return NULL;
 }
+
+GFile *
+nautilus_custom_themes_import (GFile   *source,
+                               GError **error)
+{
+    g_autoptr (GFile) folder = nautilus_custom_themes_get_folder ();
+    g_autofree char *contents = NULL;
+    gsize length;
+    g_autofree char *base = g_file_get_basename (source);
+    g_autoptr (GString) stem = g_string_new (NULL);
+
+    if (!g_file_load_contents (source, NULL, &contents, &length, NULL, error))
+    {
+        return NULL;
+    }
+    if (!g_utf8_validate (contents, length, NULL) || strstr (contents, ".mako-theme") == NULL)
+    {
+        g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                     _("“%s” is not a Mako theme: it has no .mako-theme rules"), base);
+        return NULL;
+    }
+
+    /* The file name, as a plain id: letters, digits, - and _. */
+    if (g_str_has_suffix (base, ".css"))
+    {
+        base[strlen (base) - strlen (".css")] = '\0';
+    }
+    for (const char *p = base; *p != '\0'; p++)
+    {
+        char c = g_ascii_isalnum (*p) || *p == '_' ? g_ascii_tolower (*p) : '-';
+
+        /* No doubled or leading dashes. */
+        if (c != '-' || (stem->len > 0 && stem->str[stem->len - 1] != '-'))
+        {
+            g_string_append_c (stem, c);
+        }
+    }
+    while (stem->len > 0 && stem->str[stem->len - 1] == '-')
+    {
+        g_string_truncate (stem, stem->len - 1);
+    }
+    if (stem->len == 0)
+    {
+        g_string_assign (stem, "imported-theme");
+    }
+
+    g_file_make_directory_with_parents (folder, NULL, NULL);
+    for (int i = 1; i < 100; i++)
+    {
+        g_autofree char *name = i == 1 ? g_strdup_printf ("%s.css", stem->str)
+                                       : g_strdup_printf ("%s-%d.css", stem->str, i);
+        g_autoptr (GFile) file = g_file_get_child (folder, name);
+        g_autofree char *existing = NULL;
+        gsize existing_length;
+
+        /* Imported before: the same file again is just chosen. */
+        if (g_file_equal (file, source) ||
+            (g_file_load_contents (file, NULL, &existing, &existing_length, NULL, NULL) &&
+             existing_length == length && memcmp (existing, contents, length) == 0))
+        {
+            return g_steal_pointer (&file);
+        }
+        if (existing == NULL)
+        {
+            if (!g_file_replace_contents (file, contents, length, NULL, FALSE, G_FILE_CREATE_NONE,
+                                          NULL, NULL, error))
+            {
+                return NULL;
+            }
+            return g_steal_pointer (&file);
+        }
+    }
+    g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS, _("Too many themes named “%s”"), stem->str);
+    return NULL;
+}

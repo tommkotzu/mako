@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/1a1a578e-7426-485a-a1e6-026c1ab35ce3
 | **Ratings and tags** | Stored on the files, compatible with Dolphin |
 | **Jump to** | `Ctrl+E`: any folder, file, command or setting by name |
 | **Commands** | `F1`: every command and its key, all keys changeable |
-| **Look** | 14 colour themes, folder colours, see-through window |
+| **Look** | 14 colour themes and your own ([theme editor](https://tommkotzu.github.io/mako/theme/)), folder colours, see-through window |
 
 ## Install
 

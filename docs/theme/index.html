@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mako Theme Editor – make a colour theme for Mako</title>
+<meta name="description" content="Design a colour theme for Mako, the keyboard-first file manager for Linux, with a live preview. Start from a built-in theme, import your own, export a .css file for Mako.">
+<link rel="canonical" href="https://tommkotzu.github.io/mako/theme/">
+<link rel="icon" href="../media/mako.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Ubuntu+Sans:wght@400;500;700&display=swap">
+<script src="presets.js"></script>
+<style>
+:root {
+  --bg: #111112; --panel: #19191b; --raised: #232326; --line: #ffffff14; --line2: #ffffff22;
+  --fg: #ececee; --dim: #a2a2a8; --faint: #6e6e74; --accent: #9a8cf7; --accent-bg: #7c6ae8;
+  --ok: #57c785; --warn: #e5b84b; --bad: #ee6a6a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 Geist, system-ui, sans-serif; display: flex; flex-direction: column; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+
+/* ---- Top bar */
+.top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; margin-right: auto; text-decoration: none; color: var(--fg); }
+.brand img { width: 26px; height: 26px; }
+.brand span { color: var(--dim); font-weight: 500; }
+.btn { background: var(--raised); border: 1px solid var(--line2); border-radius: 9px; padding: 7px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.btn:hover { background: #2d2d31; }
+.btn.primary { background: var(--accent-bg); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.primary:hover { background: #8a79f0; }
+.btn svg { width: 15px; height: 15px; }
+
+/* ---- Layout */
+.app { flex: 1; display: grid; grid-template-columns: 360px 1fr; min-height: 0; }
+.controls { border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 16px 40px; }
+.stage { overflow: auto; padding: 18px 22px 30px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 900px) { .app { grid-template-columns: 1fr; } .controls { border-right: 0; border-bottom: 1px solid var(--line); } }
+
+h2 { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin: 20px 0 8px; font-weight: 600; }
+h2:first-child { margin-top: 2px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.text { background: var(--panel); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 10px; width: 100%; }
+.text:focus, .hex:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.seg { display: flex; background: var(--panel); border: 1px solid var(--line2); border-radius: 9px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; border: 0; background: transparent; padding: 6px; border-radius: 6px; cursor: pointer; color: var(--dim); }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--fg); box-shadow: 0 1px 2px #0006; }
+.check { display: flex; align-items: center; gap: 8px; color: var(--dim); cursor: pointer; margin-top: 8px; user-select: none; }
+.check input { accent-color: var(--accent-bg); width: 15px; height: 15px; }
+
+.presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.preset { border: 1px solid var(--line2); background: var(--panel); border-radius: 9px; padding: 6px; cursor: pointer; text-align: left; font-size: 12px; color: var(--dim); }
+.preset:hover { border-color: #ffffff44; color: var(--fg); }
+.preset .sw { display: flex; height: 22px; border-radius: 5px; overflow: hidden; margin-bottom: 5px; }
+.preset .sw i { flex: 1; }
+.preset .sw i:last-child { flex: .55; }
+
+.group { border: 1px solid var(--line); border-radius: 11px; padding: 4px 10px; margin-bottom: 8px; background: var(--panel); }
+.group > summary { cursor: pointer; padding: 6px 0; font-weight: 500; list-style: none; display: flex; align-items: center; gap: 8px; }
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint); transform: rotate(-45deg); transition: transform .15s; }
+.group[open] > summary::after { transform: rotate(45deg); }
+.group .hint { color: var(--faint); font-size: 12px; margin: -2px 0 6px; }
+.color { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 7px; padding: 4px 0; }
+.color label { color: var(--dim); font-size: 13px; }
+.color input[type=color] { width: 30px; height: 26px; border: 1px solid var(--line2); border-radius: 6px; padding: 0; background: none; cursor: pointer; }
+.color input[type=color]::-webkit-color-swatch-wrapper { padding: 2px; }
+.color input[type=color]::-webkit-color-swatch { border: 0; border-radius: 4px; }
+.hex { width: 82px; background: var(--bg); border: 1px solid var(--line2); border-radius: 6px; padding: 4px 7px; font: 12.5px "Geist Mono", monospace; }
+.contrast { font: 11px "Geist Mono", monospace; padding: 2px 6px; border-radius: 5px; min-width: 46px; text-align: center; }
+.contrast.ok { background: #57c78522; color: var(--ok); }
+.contrast.mid { background: #e5b84b22; color: var(--warn); }
+.contrast.bad { background: #ee6a6a22; color: var(--bad); }
+.contrast.none { visibility: hidden; }
+
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quick .color { grid-template-columns: 1fr auto; }
+.range { display: flex; align-items: center; gap: 10px; color: var(--dim); margin-top: 8px; }
+.range input { flex: 1; accent-color: var(--accent-bg); }
+textarea.text { min-height: 120px; font: 12.5px/1.5 "Geist Mono", monospace; resize: vertical; }
+.small { color: var(--faint); font-size: 12px; margin: 6px 0 0; }
+
+/* ---- Stage */
+.stagebar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.stagebar .seg { width: auto; }
+.stagebar .seg button { padding: 6px 14px; }
+.stagebar .spacer { flex: 1; }
+.code { background: #0c0c0d; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font: 12.5px/1.55 "Geist Mono", monospace; white-space: pre; overflow: auto; color: #cfcfd6; margin: 0; max-height: 640px; }
+.howto { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; color: var(--dim); }
+.howto ol { margin: 6px 0 0; padding-left: 20px; }
+.howto code { font: 12.5px "Geist Mono", monospace; color: var(--fg); background: var(--raised); padding: 1px 5px; border-radius: 4px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); opacity: 0; background: #2b2b2f; border: 1px solid var(--line2); padding: 9px 16px; border-radius: 10px; transition: .2s; pointer-events: none; z-index: 10; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.drop { position: fixed; inset: 0; background: #7c6ae833; border: 3px dashed var(--accent); display: none; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; z-index: 9; }
+.drop.show { display: flex; }
+dialog { background: var(--panel); color: var(--fg); border: 1px solid var(--line2); border-radius: 14px; width: min(640px, 92vw); padding: 18px; }
+dialog::backdrop { background: #0009; }
+dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+/* ---- The Mako window, drawn with the theme's own variables ------------ */
+.mako {
+  --mako-tile-bg: color-mix(in srgb, var(--view-bg-color) 88%, black);
+  --tab-radius: 8px;
+  font-family: "Ubuntu Sans", Cantarell, system-ui, sans-serif; font-size: 14px;
+  background: var(--window-bg-color); color: var(--window-fg-color);
+  border-radius: 14px; overflow: hidden; position: relative; user-select: none;
+  display: grid; grid-template-columns: 236px 1fr; height: 600px; min-width: 760px;
+  box-shadow: 0 20px 50px #0008, 0 0 0 1px #ffffff12;
+}
+.mako.light-mode { box-shadow: 0 20px 50px #0006, 0 0 0 1px #00000020; }
+.mk-side { background: var(--mako-sidebar); color: var(--sidebar-fg-color); display: flex; flex-direction: column; padding: 0 8px; overflow: hidden; }
+.mk-side .title { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; font-weight: 700; }
+.mk-ico { width: 16px; height: 16px; flex: none; opacity: .85; }
+.mk-grp { display: flex; align-items: center; gap: 10px; padding: 7px 10px; font-weight: 700; margin-top: 4px; }
+.mk-grp::after { content: ""; margin-left: auto; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: .6; }
+.mk-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 16px; border-radius: 8px; }
+.mk-row.on { background: color-mix(in srgb, currentColor 11%, transparent); }
+.mk-sep { height: 1px; background: color-mix(in srgb, currentColor 10%, transparent); margin: 6px 0; }
+.mk-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.mk-main { display: flex; flex-direction: column; min-width: 0; }
+.mk-hb { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 8px; color: var(--view-fg-color); background: var(--view-bg-color); }
+.mako.framed .mk-hb { background: var(--window-bg-color); color: var(--window-fg-color); }
+.mako.paint-hb .mk-hb { background: var(--headerbar-bg-color); color: var(--headerbar-fg-color); }
+.mk-hbtn { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; opacity: .8; }
+.mk-hbtn.box { background: color-mix(in srgb, currentColor 9%, transparent); }
+.mk-path { flex: 1; height: 34px; border-radius: 9px; background: color-mix(in srgb, currentColor 9%, transparent); display: flex; align-items: center; gap: 10px; padding: 0 12px; font-weight: 500; min-width: 0; }
+.mk-path .dim { opacity: .6; }
+.mk-tiles { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; min-height: 0; gap: 0; }
+.mako.framed .mk-tiles { gap: 6px; padding: 0 6px 6px; }
+.mk-tile { display: flex; flex-direction: column; background: var(--view-bg-color); color: var(--view-fg-color); min-width: 0; min-height: 0; position: relative; }
+.mk-tile + .mk-tile { box-shadow: inset 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+.mako.framed .mk-tile { background: var(--mako-tile-bg); border-radius: 12px; box-shadow: none; }
+.mk-tabs { display: flex; gap: 6px; padding: 6px 8px 4px; }
+.mk-tab { flex: 0 1 170px; height: 34px; border-radius: var(--tab-radius); display: flex; align-items: center; justify-content: center; position: relative; font-size: 13.5px; }
+.mk-tab.cur { background: var(--accent-bg-color); color: var(--accent-fg-color); }
+.mk-tab.cur::after { content: "×"; position: absolute; right: 11px; font-size: 17px; opacity: .9; }
+.mk-tab.idle { background: color-mix(in srgb, currentColor 7%, transparent); }
+.mk-cols { display: grid; grid-template-columns: 1fr 76px 110px 24px; padding: 8px 22px 6px; font-size: 12px; font-weight: 700; opacity: .55; }
+.mk-list { padding: 0 10px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.mk-file { display: grid; grid-template-columns: 30px 1fr 76px 110px 24px; align-items: center; gap: 0; height: 42px; padding: 0 12px; border-radius: 9px; font-size: 13.5px; }
+.mk-file .meta { opacity: .6; font-size: 13px; }
+.mk-file .star { opacity: .55; font-size: 13px; }
+.mk-file.sel { background: color-mix(in srgb, currentColor 12%, transparent); }
+.mk-file.hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.mako.soft-sel .mk-file.sel, .mako.soft-sel .mk-cell.sel { background: color-mix(in srgb, var(--accent-bg-color) 25%, transparent); }
+.mako.zebra .mk-file.odd:not(.sel):not(.hover) { background: color-mix(in srgb, var(--accent-bg-color) 6%, transparent); }
+.mk-thumb { width: 22px; height: 22px; border-radius: 4px; }
+.mk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 12px; }
+.mk-cell { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 4px; border-radius: 10px; font-size: 13px; text-align: center; }
+.mk-cell.sel { background: color-mix(in srgb, currentColor 12%, transparent); }
+.mk-cell .pic { width: 74px; height: 74px; border-radius: 6px; position: relative; }
+.mk-cell .stars { position: absolute; left: 0; right: 0; bottom: 0; font-size: 9px; letter-spacing: 1px; color: #fff; background: #0008; border-radius: 0 0 6px 6px; text-align: center; padding: 1px 0; }
+.mk-folder { width: 74px; height: 60px; margin: 7px 0; border-radius: 6px 6px 8px 8px; background: var(--accent-bg-color); position: relative; opacity: .95; }
+.mk-folder::before { content: ""; position: absolute; left: 0; top: -7px; width: 30px; height: 12px; border-radius: 5px 5px 0 0; background: var(--accent-bg-color); filter: brightness(.82); }
+.mk-bottom { margin-top: auto; display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
+.mk-filter { flex: 1; height: 32px; border-radius: 8px; background: color-mix(in srgb, currentColor 8%, transparent); display: flex; align-items: center; gap: 8px; padding: 0 10px; opacity: .85; font-size: 13.5px; }
+.mk-filter span { opacity: .6; }
+.mk-pop { position: absolute; left: 640px; top: 150px; width: 214px; background: var(--popover-bg-color); color: var(--popover-fg-color); border-radius: 12px; padding: 6px; box-shadow: 0 8px 26px #0007, 0 0 0 1px color-mix(in srgb, var(--popover-fg-color) 10%, transparent); font-size: 13.5px; z-index: 2; }
+.mk-pop .it { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 7px; }
+.mk-pop .it.hot { background: color-mix(in srgb, currentColor 9%, transparent); }
+.mk-pop .key { opacity: .5; font-size: 12px; }
+.mk-pop .sep { height: 1px; margin: 4px 6px; background: color-mix(in srgb, currentColor 10%, transparent); }
+.mk-switch { width: 36px; height: 20px; border-radius: 10px; background: var(--accent-bg-color); position: relative; }
+.mk-switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-fg-color); }
+.mk-link { color: var(--accent-color); }
+.mk-card { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); background: var(--card-bg-color); color: var(--card-fg-color); border-radius: 10px; padding: 6px 12px; font-size: 13px; white-space: nowrap; box-shadow: 0 2px 8px #0005; }
+.mk-dialog { position: absolute; right: 20px; bottom: 62px; width: 250px; background: var(--dialog-bg-color); color: var(--dialog-fg-color); border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px #0008; font-size: 13px; z-index: 2; }
+.mk-dialog b { display: block; margin-bottom: 8px; font-size: 13.5px; }
+.mk-dialog .r { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--card-bg-color); color: var(--card-fg-color); border-radius: 8px; margin-top: 5px; }
+.preview-wrap { overflow-x: auto; padding: 4px 4px 14px; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="../"><img src="../media/mako.png" alt="">Mako <span>Theme Editor</span></a>
+  <button class="btn" id="import"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8m0 0L5 7m3 3 3-3M2.5 11v2.5h11V11"/></svg>Import .css</button>
+  <button class="btn" id="paste">Paste CSS</button>
+  <button class="btn" id="share"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 9.5 9.5 6.5M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.6 3.6L10.5 8m-5 0-1.3 1.2a2.6 2.6 0 0 0 3.6 3.6L9 11.5"/></svg>Copy link</button>
+  <button class="btn" id="copy">Copy CSS</button>
+  <button class="btn primary" id="download"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2v8m0 0L5 7m3 3 3-3M2.5 11v2.5h11V11"/></svg>Download .css</button>
+  <input type="file" id="file" accept=".css,text/css" hidden>
+</header>
+
+<main class="app">
+  <aside class="controls" aria-label="Theme settings">
+    <h2>Theme</h2>
+    <div class="field">
+      <label for="name" class="small" style="margin:0">Name (shown in Mako's theme picker)</label>
+      <input id="name" class="text" value="My Theme" maxlength="60">
+    </div>
+
+    <h2>Start from</h2>
+    <div class="presets" id="presets"></div>
+
+    <h2>Editing</h2>
+    <div class="seg" role="group" aria-label="Which colours to edit">
+      <button id="mode-dark" aria-pressed="true">Dark mode</button>
+      <button id="mode-light" aria-pressed="false">Light mode</button>
+    </div>
+    <label class="check"><input type="checkbox" id="same"> The same colours in light and dark mode</label>
+
+    <h2>Quick start</h2>
+    <div class="quick">
+      <div class="color"><label for="q-base">Base</label><input type="color" id="q-base" value="#1e2030"></div>
+      <div class="color"><label for="q-accent">Accent</label><input type="color" id="q-accent" value="#82aaff"></div>
+    </div>
+    <button class="btn" id="derive" style="width:100%;justify-content:center;margin-top:8px">Fill every colour from these two</button>
+
+    <h2>Colours</h2>
+    <div id="groups"></div>
+
+    <h2>Beyond colours</h2>
+    <label class="check"><input type="checkbox" id="x-headerbar"> Paint the header bar in its own colour</label>
+    <label class="check"><input type="checkbox" id="x-softsel"> Accent-tinted selection</label>
+    <label class="check"><input type="checkbox" id="x-zebra"> Zebra rows in the accent (with Alternating Row Colors on)</label>
+    <label class="check"><input type="checkbox" id="x-radius-on"> Tab corners</label>
+    <div class="range"><input type="range" id="x-radius" min="0" max="18" value="14" disabled><span id="x-radius-v">14 px</span></div>
+
+    <h2>Your own CSS</h2>
+    <textarea class="text" id="custom" spellcheck="false" placeholder=".mako-theme tabbar tab {&#10;  font-weight: bold;&#10;}"></textarea>
+    <p class="small">Any GTK CSS, written against <code>.mako-theme</code>. It goes into the file as is; the preview here doesn't show it. Run <code>GTK_DEBUG=interactive mako</code> to find what parts are called.</p>
+  </aside>
+
+  <section class="stage">
+    <div class="stagebar">
+      <div class="seg" role="group" aria-label="View">
+        <button id="tab-preview" aria-pressed="true">Preview</button>
+        <button id="tab-css" aria-pressed="false">CSS</button>
+      </div>
+      <label class="check" style="margin:0"><input type="checkbox" id="framed"> Framed Panels</label>
+      <label class="check" style="margin:0"><input type="checkbox" id="show-menus" checked> Menu and dialog</label>
+      <span class="spacer"></span>
+      <span class="small" id="previewing" style="margin:0">Showing dark mode</span>
+    </div>
+
+    <div class="preview-wrap" id="preview-pane">
+      <div class="mako" id="mako">
+        <nav class="mk-side">
+          <div class="title"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>Mako<svg class="mk-ico" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></div>
+          <div class="mk-grp">Bookmarks</div>
+          <div class="mk-row"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 4.5v8h13v-7h-7l-1.5-2h-4z"/></svg>Expedition</div>
+          <div class="mk-row"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 4.5v8h13v-7h-7l-1.5-2h-4z"/></svg>Deep Sea</div>
+          <div class="mk-sep"></div>
+          <div class="mk-grp">Places</div>
+          <div class="mk-row"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 7.5 8 3l5.5 4.5V13h-11z"/></svg>Home</div>
+          <div class="mk-row"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2.5v7m0 0L5 6.5m3 3 3-3M3 13h10"/></svg>Downloads</div>
+          <div class="mk-row on"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3.5 1.5h6l3 3v10h-9z"/></svg>Documents</div>
+          <div class="mk-row"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="m3 11 3.5-3.5L9 10l2-2 2 2"/></svg>Pictures</div>
+          <div class="mk-row"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.2L8 11.5l-3.8 2 .7-4.2-3.1-3 4.3-.6z"/></svg>Starred</div>
+          <div class="mk-row"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5h10M6 4.5V3h4v1.5M4 4.5l.8 9h6.4l.8-9"/></svg>Trash</div>
+          <div class="mk-sep"></div>
+          <div class="mk-grp">Tags</div>
+          <div class="mk-row"><span class="mk-dot" style="background:#f6d32d"></span>Favorites</div>
+          <div class="mk-row"><span class="mk-dot" style="background:#3584e4"></span>Print</div>
+          <div class="mk-row"><span class="mk-dot" style="background:#2ec27e"></span>Research</div>
+        </nav>
+        <div class="mk-main">
+          <div class="mk-hb">
+            <div class="mk-hbtn box"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg></div>
+            <div class="mk-hbtn">‹</div><div class="mk-hbtn" style="opacity:.35">›</div>
+            <div class="mk-path"><span class="dim">⌂ Home</span><span class="dim">/</span><span class="dim">Documents</span><span class="dim">/</span><span>Expedition</span><span style="margin-left:auto;opacity:.6">⋮</span></div>
+            <div class="mk-hbtn"><svg class="mk-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M10 3v10"/></svg></div>
+            <div class="mk-hbtn box" style="border-radius:50%;width:26px;height:26px">–</div>
+            <div class="mk-hbtn box" style="border-radius:50%;width:26px;height:26px">×</div>
+          </div>
+          <div class="mk-tiles">
+            <div class="mk-tile">
+              <div class="mk-tabs"><div class="mk-tab idle">Dives</div><div class="mk-tab cur">Expedition</div></div>
+              <div class="mk-cols"><span>Name ⌃</span><span>Size</span><span>Modified</span><span></span></div>
+              <div class="mk-list" id="mk-list"></div>
+              <div class="mk-card">“Dives” selected (containing 8 items)</div>
+              <div class="mk-bottom"><div class="mk-filter">⌕ <span>Filter</span></div><div class="mk-hbtn">⇅</div><div class="mk-hbtn">☰</div></div>
+            </div>
+            <div class="mk-tile">
+              <div class="mk-tabs"><div class="mk-tab idle">Reef</div><div class="mk-tab idle" style="flex-basis:120px">Videos</div></div>
+              <div class="mk-grid" id="mk-grid"></div>
+              <div class="mk-bottom"><div class="mk-filter">⌕ <span>Filter</span></div><div class="mk-hbtn">⇅</div><div class="mk-hbtn">▦</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="mk-pop" id="mk-pop">
+          <div class="it hot">Open <span class="key">Enter</span></div>
+          <div class="it">Open in New Tab <span class="key">Ctrl+Enter</span></div>
+          <div class="it">Rate <span class="key">★★★★☆</span></div>
+          <div class="sep"></div>
+          <div class="it">Show Hidden Files <span class="mk-switch"></span></div>
+          <div class="it"><span class="mk-link">Manage Tags…</span></div>
+        </div>
+        <div class="mk-dialog" id="mk-dialog">
+          <b>Preferences</b>
+          <div class="r">Framed Panels <span class="mk-switch"></span></div>
+          <div class="r">Density <span style="opacity:.6">Compact</span></div>
+        </div>
+      </div>
+    </div>
+
+    <pre class="code" id="css-pane" hidden></pre>
+
+    <div class="howto">
+      <strong style="color:var(--fg)">Use it in Mako</strong>
+      <ol>
+        <li><b>Download .css</b>, then in Mako open <b>Preferences → Appearance</b> and click <b>Import Theme</b> (Mako 0.1.11 and later). Or put the file in <code>~/.config/mako/themes/</code> yourself.</li>
+        <li>Pick it under <b>Color Theme</b>. Mako watches the folder, so editing the file there changes the window at once.</li>
+        <li>To change it here again, use <b>Import .css</b>, or keep the <b>Copy link</b> link: the whole theme is in it.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<div class="drop" id="drop">Drop a Mako theme (.css) to open it</div>
+<div class="toast" id="toast"></div>
+<dialog id="paste-dialog">
+  <strong>Paste a Mako theme</strong>
+  <p class="small">The contents of a theme's .css file.</p>
+  <textarea class="text" id="paste-text" spellcheck="false" style="min-height:260px"></textarea>
+  <div class="row"><button class="btn" id="paste-cancel">Cancel</button><button class="btn primary" id="paste-ok">Open</button></div>
+</dialog>
+
+<script>
+"use strict";
+const PRESETS = window.MAKO_PRESETS || [];
+const BASE = PRESETS[0];
+
+// What the editor shows, in the order of the template. Values that only
+// mirror another (the sidebar's GNOME variables, backdrop colours) are
+// written from it on export.
+const GROUPS = [
+  { title: "Files", hint: "Behind the list, grid and columns.", open: true,
+    items: [["view-bg-color", "Background"], ["view-fg-color", "Text", "view-bg-color"]] },
+  { title: "Sidebar", open: true,
+    items: [["mako-sidebar", "Background"], ["sidebar-fg-color", "Text", "mako-sidebar"]] },
+  { title: "Accent", hint: "The current tab, folders, switches; links are “text”.", open: true,
+    items: [["accent-bg-color", "Fill"], ["accent-fg-color", "Text on the fill", "accent-bg-color"], ["accent-color", "As text", "view-bg-color"]] },
+  { title: "Window", hint: "Around the panels: gaps with Framed Panels, the header bar's surroundings.",
+    items: [["window-bg-color", "Background"], ["window-fg-color", "Text", "window-bg-color"], ["mako-tile-bg", "Panel cards (Framed Panels)", null, true]] },
+  { title: "Header bar", hint: "Used when “Paint the header bar” is on.",
+    items: [["headerbar-bg-color", "Background"], ["headerbar-fg-color", "Text", "headerbar-bg-color"]] },
+  { title: "Menus, dialogs, cards",
+    items: [["popover-bg-color", "Menus"], ["popover-fg-color", "Menu text", "popover-bg-color"],
+            ["dialog-bg-color", "Dialogs"], ["dialog-fg-color", "Dialog text", "dialog-bg-color"],
+            ["card-bg-color", "Cards"], ["card-fg-color", "Card text", "card-bg-color"]] },
+];
+const KEYS = GROUPS.flatMap(g => g.items.map(i => i[0]));
+const COLOR_KEYS = KEYS.filter(k => k !== "mako-tile-bg");
+
+function fromPreset(p) {
+  const pick = m => Object.fromEntries(COLOR_KEYS.map(k => [k, norm(p[m][k] || BASE[m][k])]));
+  return { name: p.id === "adwaita" ? "My Theme" : p.name + " Remix", same: false,
+           dark: pick("dark"), light: pick("light"), tile: { dark: "", light: "" },
+           x: { headerbar: false, softsel: false, zebra: false, radius: null }, custom: "" };
+}
+
+let state = fromPreset(PRESETS.find(p => p.id === "deep-sea") || BASE);
+let mode = "dark";
+
+/* ---- Colour helpers */
+function norm(c) {
+  if (!c) return "#000000";
+  c = c.trim().toLowerCase();
+  const m3 = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/.exec(c);
+  if (m3) return "#" + m3[1] + m3[1] + m3[2] + m3[2] + m3[3] + m3[3];
+  if (/^#[0-9a-f]{6}$/.test(c)) return c;
+  if (/^#[0-9a-f]{8}$/.test(c)) return c.slice(0, 7);
+  // Anything else (rgb(), names, color-mix): let the browser work it out.
+  const probe = document.createElement("i");
+  probe.style.color = c; document.body.appendChild(probe);
+  const rgb = getComputedStyle(probe).color.match(/[\d.]+/g); probe.remove();
+  if (!rgb) return "#000000";
+  return hex(rgb.slice(0, 3).map(Number));
+}
+const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const hex = a => "#" + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+const mix = (a, b, t) => hex(rgbOf(a).map((v, i) => v * (1 - t) + rgbOf(b)[i] * t));
+function lum(h) {
+  return rgbOf(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
+                 .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+}
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+
+/* ---- Quick start: every colour from a base and an accent */
+function derive(base, accent, m) {
+  const dark = lum(base) < .2;
+  const text = dark ? mix(base, "#ffffff", .88) : mix(base, "#000000", .82);
+  const accentFg = ratio(accent, "#ffffff") >= ratio(accent, "#111111") ? "#ffffff" : mix(accent, "#000000", .85);
+  const out = {
+    "view-bg-color": base,
+    "window-bg-color": dark ? mix(base, "#000000", .28) : mix(base, "#000000", .07),
+    "mako-sidebar": dark ? mix(base, "#ffffff", .05) : mix(base, "#000000", .035),
+    "headerbar-bg-color": dark ? mix(base, "#000000", .28) : mix(base, "#000000", .07),
+    "popover-bg-color": dark ? mix(base, "#ffffff", .1) : mix(base, "#ffffff", .7),
+    "dialog-bg-color": dark ? mix(base, "#ffffff", .05) : mix(base, "#ffffff", .4),
+    "card-bg-color": dark ? mix(base, "#ffffff", .09) : mix(base, "#ffffff", .7),
+    "accent-bg-color": accent, "accent-fg-color": accentFg,
+    "accent-color": dark ? mix(accent, "#ffffff", .3) : mix(accent, "#000000", .2),
+  };
+  for (const k of ["view", "window", "sidebar", "headerbar", "popover", "dialog", "card"]) out[k + "-fg-color"] = text;
+  return out;
+}
+
+/* ---- The CSS file */
+function block(vars, tile, indent) {
+  const i = indent, ii = indent + "  ";
+  const v = k => vars[k];
+  let s = `${i}.mako-theme {\n`;
+  s += `${ii}/* Behind the files: list, grid and columns. */\n`;
+  s += `${ii}--view-bg-color: ${v("view-bg-color")};\n${ii}--view-fg-color: ${v("view-fg-color")};\n\n`;
+  s += `${ii}/* Around the panels and the header bar. */\n`;
+  s += `${ii}--window-bg-color: ${v("window-bg-color")};\n${ii}--window-fg-color: ${v("window-fg-color")};\n\n`;
+  s += `${ii}/* The sidebar (--mako-sidebar is what Mako paints it with). */\n`;
+  s += `${ii}--mako-sidebar: ${v("mako-sidebar")};\n${ii}--sidebar-bg-color: ${v("mako-sidebar")};\n`;
+  s += `${ii}--sidebar-backdrop-color: ${v("mako-sidebar")};\n${ii}--sidebar-fg-color: ${v("sidebar-fg-color")};\n\n`;
+  s += `${ii}/* Header bars. */\n`;
+  s += `${ii}--headerbar-bg-color: ${v("headerbar-bg-color")};\n${ii}--headerbar-backdrop-color: ${v("headerbar-bg-color")};\n`;
+  s += `${ii}--headerbar-fg-color: ${v("headerbar-fg-color")};\n\n`;
+  s += `${ii}/* Menus, dialogs and cards. */\n`;
+  for (const k of ["popover", "dialog", "card"]) s += `${ii}--${k}-bg-color: ${v(k + "-bg-color")};\n${ii}--${k}-fg-color: ${v(k + "-fg-color")};\n`;
+  s += `\n${ii}/* The accent: filled, text on the fill, and as text. */\n`;
+  s += `${ii}--accent-bg-color: ${v("accent-bg-color")};\n${ii}--accent-fg-color: ${v("accent-fg-color")};\n${ii}--accent-color: ${v("accent-color")};\n`;
+  s += `${i}}\n`;
+  if (tile) s += `${i}.mako-theme.framed-panels {\n${ii}--mako-tile-bg: ${tile};\n${i}}\n`;
+  return s;
+}
+
+function cssText() {
+  const name = (state.name || "My Theme").replace(/\*\//g, "").trim() || "My Theme";
+  let s = `/* Mako colour theme\n * Name: ${name}\n *\n`;
+  s += ` * Made with the Mako Theme Editor: https://tommkotzu.github.io/mako/theme/\n`;
+  s += ` * Save it in ~/.config/mako/themes/ (or Preferences > Appearance >\n * Import Theme) and pick it under Color Theme.\n */\n\n`;
+  s += state.same ? `/* The same in light and dark mode. */\n` : `/* ---- Dark (also used when there's no light block) */\n`;
+  s += block(state.dark, state.tile.dark, "");
+  if (!state.same) {
+    s += `\n/* ---- Light */\n@media (prefers-color-scheme: light) {\n`;
+    s += block(state.light, state.tile.light, "  ");
+    s += `}\n`;
+  }
+  const x = state.x, extra = [];
+  if (x.headerbar) extra.push(`/* Paint the header bars. */\n.mako-theme headerbar {\n  background-color: var(--headerbar-bg-color);\n  color: var(--headerbar-fg-color);\n}`);
+  if (x.radius !== null) extra.push(`/* Tab corners. */\n.mako-theme tabbar tab {\n  border-radius: ${x.radius}px;\n}`);
+  if (x.softsel) extra.push(`/* Accent-tinted selection in the file views. */\n.mako-theme gridview > child:selected,\n.mako-theme columnview > listview > row:selected {\n  background-color: color-mix(in srgb, var(--accent-bg-color) 25%, transparent);\n}`);
+  if (x.zebra) extra.push(`/* Zebra rows (Preferences > Appearance > Alternating Row Colors). */\n.mako-theme.alternate-rows listview > row.stripe-odd:not(:selected):not(:hover) {\n  background-color: color-mix(in srgb, var(--accent-bg-color) 6%, transparent);\n}`);
+  if (extra.length) s += `\n/* ---- Beyond colours */\n` + extra.join("\n\n") + "\n";
+  if (state.custom.trim()) s += `\n/* ---- Your own CSS */\n${state.custom.trim()}\n`;
+  return s;
+}
+
+/* ---- Reading a theme file back */
+function parseTheme(text) {
+  const nameM = /Name:\s*([^\n*]+)/.exec(text);
+  let src = text.replace(/\/\*[\s\S]*?\*\//g, "");
+  // Pull out the light block.
+  let light = "";
+  const lm = /@media\s*\(\s*prefers-color-scheme\s*:\s*light\s*\)\s*\{/.exec(src);
+  if (lm) {
+    let depth = 1, i = lm.index + lm[0].length;
+    while (depth && i < src.length) { if (src[i] === "{") depth++; else if (src[i] === "}") depth--; i++; }
+    light = src.slice(lm.index + lm[0].length, i - 1);
+    src = src.slice(0, lm.index) + src.slice(i);
+  }
+  const rules = t => [...t.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim(), body: m[2] }));
+  const vars = body => Object.fromEntries([...body.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
+  const read = t => {
+    const out = { vars: {}, tile: "", rest: [] };
+    for (const r of rules(t)) {
+      if (r.sel === ".mako-theme") Object.assign(out.vars, vars(r.body));
+      else if (r.sel === ".mako-theme.framed-panels" && /--mako-tile-bg/.test(r.body)) out.tile = vars(r.body)["mako-tile-bg"] || "";
+      else out.rest.push(r);
+    }
+    return out;
+  };
+  const d = read(src), l = read(light);
+  if (!Object.keys(d.vars).length && !Object.keys(l.vars).length) throw new Error("No .mako-theme colours in this file");
+  const fill = (v, fallback) => {
+    const o = {};
+    for (const k of COLOR_KEYS) {
+      let val = v[k];
+      if (!val && k === "mako-sidebar") val = v["sidebar-bg-color"];
+      o[k] = norm(val || fallback[k]);
+    }
+    return o;
+  };
+  const s = fromPreset(BASE);
+  s.name = nameM ? nameM[1].trim() : "Imported Theme";
+  s.dark = fill(d.vars, BASE.dark);
+  s.same = !Object.keys(l.vars).length;
+  s.light = s.same ? { ...s.dark } : fill(l.vars, BASE.light);
+  s.tile = { dark: d.tile ? norm(d.tile) : "", light: l.tile ? norm(l.tile) : "" };
+  // The extras this editor writes come back as switches; anything else
+  // becomes "Your own CSS".
+  const rest = [];
+  for (const r of d.rest) {
+    const sel = r.sel.replace(/\s+/g, " ");
+    if (sel === ".mako-theme headerbar" && /--headerbar-bg-color/.test(r.body)) s.x.headerbar = true;
+    else if (sel === ".mako-theme tabbar tab" && /^\s*border-radius:\s*(\d+)px;\s*$/.test(r.body)) s.x.radius = +/(\d+)px/.exec(r.body)[1];
+    else if (/gridview > child:selected/.test(sel) && /25%/.test(r.body)) s.x.softsel = true;
+    else if (/alternate-rows/.test(sel) && /6%/.test(r.body)) s.x.zebra = true;
+    else rest.push(`${r.sel.replace(/\s+/g, " ").replace(/, /g, ",\n")} {\n  ${r.body.trim().split(/;\s*/).filter(Boolean).join(";\n  ")};\n}`);
+  }
+  if (l.rest.length) rest.push("@media (prefers-color-scheme: light) {\n" + l.rest.map(r => `  ${r.sel} {${r.body}}`).join("\n") + "\n}");
+  s.custom = rest.join("\n\n");
+  return s;
+}
+
+/* ---- Interface */
+const $ = id => document.getElementById(id);
+const cur = () => state.same ? state.dark : state[mode];
+const curMode = () => state.same ? "dark" : mode;
+
+function buildPresets() {
+  const box = $("presets");
+  for (const p of PRESETS) {
+    const b = document.createElement("button");
+    b.className = "preset"; b.title = "Start from " + p.name;
+    const d = p.dark;
+    b.innerHTML = `<div class="sw"><i style="background:${d["mako-sidebar"]}"></i><i style="background:${d["view-bg-color"]}"></i><i style="background:${d["accent-bg-color"]}"></i></div>`;
+    b.appendChild(document.createTextNode(p.name));
+    b.onclick = () => { state = fromPreset(p); syncAll(); toast(p.name + " loaded"); };
+    box.appendChild(b);
+  }
+}
+
+function buildGroups() {
+  const box = $("groups");
+  for (const g of GROUPS) {
+    const det = document.createElement("details");
+    det.className = "group"; det.open = !!g.open;
+    det.innerHTML = `<summary>${g.title}</summary>` + (g.hint ? `<p class="hint">${g.hint}</p>` : "");
+    for (const [key, label, against, optional] of g.items) {
+      const row = document.createElement("div");
+      row.className = "color"; row.dataset.key = key;
+      row.innerHTML = `<label for="c-${key}">${label}</label>` +
+        (optional ? `<input type="checkbox" id="o-${key}" title="Set your own (otherwise Mako's: a little darker than the files)" style="accent-color:var(--accent-bg)">` : `<span class="contrast none" id="r-${key}"></span>`) +
+        `<input type="color" id="c-${key}" aria-label="${g.title}: ${label}"><input class="hex" id="h-${key}" spellcheck="false" aria-label="${g.title}: ${label}, hex">`;
+      box.appendChild(det).appendChild(row);
+      const set = v => {
+        if (key === "mako-tile-bg") { state.tile[curMode()] = v; $("o-" + key).checked = true; }
+        else cur()[key] = v;
+        if (state.same && key !== "mako-tile-bg") state.light[key] = v;
+        update();
+      };
+      $("c-" + key).addEventListener("input", e => set(e.target.value));
+      $("h-" + key).addEventListener("change", e => { set(norm(e.target.value)); });
+      if (optional) $("o-" + key).addEventListener("change", e => {
+        state.tile[curMode()] = e.target.checked ? norm(getComputedStyle($("mako")).getPropertyValue("--mako-tile-bg")) || cur()["view-bg-color"] : "";
+        update();
+      });
+      row.dataset.against = against || "";
+    }
+  }
+}
+
+function syncAll() {
+  $("name").value = state.name;
+  $("same").checked = state.same;
+  $("x-headerbar").checked = state.x.headerbar;
+  $("x-softsel").checked = state.x.softsel;
+  $("x-zebra").checked = state.x.zebra;
+  $("x-radius-on").checked = state.x.radius !== null;
+  $("x-radius").disabled = state.x.radius === null;
+  $("x-radius").value = state.x.radius ?? 14;
+  $("x-radius-v").textContent = ($("x-radius").value) + " px";
+  $("custom").value = state.custom;
+  $("q-base").value = cur()["view-bg-color"];
+  $("q-accent").value = cur()["accent-bg-color"];
+  update();
+}
+
+function update() {
+  const vars = cur(), m = curMode();
+  const tile = state.tile[m];
+  // Controls
+  for (const row of document.querySelectorAll(".color[data-key]")) {
+    const k = row.dataset.key;
+    const v = k === "mako-tile-bg" ? (tile || mix(vars["view-bg-color"], "#000000", .12)) : vars[k];
+    $("c-" + k).value = v;
+    if (document.activeElement !== $("h-" + k)) $("h-" + k).value = v;
+    if (k === "mako-tile-bg") { $("o-" + k).checked = !!tile; row.style.opacity = tile ? 1 : .55; continue; }
+    const r = $("r-" + k), against = row.dataset.against;
+    if (against) {
+      const c = ratio(v, vars[against]);
+      r.textContent = c.toFixed(1) + ":1";
+      r.className = "contrast " + (c >= 4.5 ? "ok" : c >= 3 ? "mid" : "bad");
+      r.title = c >= 4.5 ? "Easy to read" : c >= 3 ? "Readable for large text only" : "Hard to read";
+    }
+  }
+  document.querySelectorAll(".seg button[id^=mode]").forEach(b => { b.disabled = state.same; b.style.opacity = state.same ? .5 : 1; });
+  $("mode-dark").setAttribute("aria-pressed", String(mode === "dark" || state.same));
+  $("mode-light").setAttribute("aria-pressed", String(mode === "light" && !state.same));
+  // Preview
+  const mk = $("mako");
+  for (const k of COLOR_KEYS) mk.style.setProperty("--" + k, vars[k]);
+  if (tile) mk.style.setProperty("--mako-tile-bg", tile); else mk.style.removeProperty("--mako-tile-bg");
+  mk.classList.toggle("framed", $("framed").checked);
+  mk.classList.toggle("paint-hb", state.x.headerbar);
+  mk.classList.toggle("soft-sel", state.x.softsel);
+  mk.classList.toggle("zebra", state.x.zebra);
+  mk.classList.toggle("light-mode", lum(vars["view-bg-color"]) > .4);
+  mk.style.setProperty("--tab-radius", (state.x.radius ?? 8) + "px");
+  $("mk-pop").hidden = $("mk-dialog").hidden = !$("show-menus").checked;
+  $("previewing").textContent = state.same ? "Showing both modes (same colours)" : "Showing " + m + " mode";
+  $("css-pane").textContent = cssText();
+  save();
+}
+
+/* ---- Saving between visits, links */
+function encode(s) { return btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function decode(t) { return JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, "+").replace(/_/g, "/"))))); }
+function valid(s) {
+  return s && typeof s === "object" && s.dark && s.light && COLOR_KEYS.every(k => /^#[0-9a-f]{6}$/.test(s.dark[k]) && /^#[0-9a-f]{6}$/.test(s.light[k]));
+}
+function restore(s) {
+  const base = fromPreset(BASE);
+  return { ...base, ...s, tile: { ...base.tile, ...(s.tile || {}) }, x: { ...base.x, ...(s.x || {}) },
+           name: String(s.name || base.name).slice(0, 60), custom: String(s.custom || "") };
+}
+let saveTimer;
+function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem("mako-theme", JSON.stringify(state)); } catch (e) {} }, 200); }
+
+function load() {
+  const h = /#t=([A-Za-z0-9_-]+)/.exec(location.hash);
+  try {
+    if (h) { const s = decode(h[1]); if (valid(s)) { state = restore(s); history.replaceState(null, "", location.pathname); return "Theme from the link loaded"; } }
+  } catch (e) {}
+  try {
+    const s = JSON.parse(localStorage.getItem("mako-theme"));
+    if (valid(s)) state = restore(s);
+  } catch (e) {}
+  return null;
+}
+
+function toast(text) {
+  const t = $("toast"); t.textContent = text; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+function openText(text, from) {
+  try { state = parseTheme(text); mode = "dark"; syncAll(); toast((from || "Theme") + " opened"); }
+  catch (e) { toast(e.message); }
+}
+const slug = () => (state.name || "my-theme").toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-") || "my-theme";
+
+/* ---- Wiring */
+$("name").addEventListener("input", e => { state.name = e.target.value; update(); });
+$("same").addEventListener("change", e => {
+  state.same = e.target.checked;
+  if (state.same) { state.light = { ...state[mode] }; state.dark = { ...state.light }; state.tile.light = state.tile.dark = state.tile[mode]; }
+  update();
+});
+$("mode-dark").onclick = () => { mode = "dark"; syncAll(); };
+$("mode-light").onclick = () => { mode = "light"; syncAll(); };
+$("derive").onclick = () => {
+  const v = derive($("q-base").value, $("q-accent").value, curMode());
+  Object.assign(cur(), v); if (state.same) Object.assign(state.light, v);
+  update(); toast("Colours filled in for " + (state.same ? "both modes" : curMode() + " mode"));
+};
+for (const k of ["headerbar", "softsel", "zebra"]) $("x-" + k).addEventListener("change", e => { state.x[k] = e.target.checked; update(); });
+$("x-radius-on").addEventListener("change", e => { state.x.radius = e.target.checked ? +$("x-radius").value : null; $("x-radius").disabled = !e.target.checked; update(); });
+$("x-radius").addEventListener("input", e => { state.x.radius = +e.target.value; $("x-radius-v").textContent = e.target.value + " px"; update(); });
+$("custom").addEventListener("input", e => { state.custom = e.target.value; update(); });
+$("framed").addEventListener("change", update);
+$("show-menus").addEventListener("change", update);
+$("tab-preview").onclick = () => { $("preview-pane").hidden = false; $("css-pane").hidden = true; $("tab-preview").setAttribute("aria-pressed", "true"); $("tab-css").setAttribute("aria-pressed", "false"); };
+$("tab-css").onclick = () => { $("preview-pane").hidden = true; $("css-pane").hidden = false; $("tab-css").setAttribute("aria-pressed", "true"); $("tab-preview").setAttribute("aria-pressed", "false"); };
+
+$("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([cssText()], { type: "text/css" }));
+  a.download = slug() + ".css"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Saved " + slug() + ".css");
+};
+$("copy").onclick = () => navigator.clipboard.writeText(cssText()).then(() => toast("CSS copied"), () => toast("Copying isn't allowed here"));
+$("share").onclick = () => {
+  const url = location.origin + location.pathname + "#t=" + encode(state);
+  navigator.clipboard.writeText(url).then(() => toast("Link copied: it holds the whole theme"), () => { history.replaceState(null, "", url); toast("Link is in the address bar"); });
+};
+$("import").onclick = () => $("file").click();
+$("file").addEventListener("change", e => { const f = e.target.files[0]; if (f) f.text().then(t => openText(t, f.name)); e.target.value = ""; });
+$("paste").onclick = () => { $("paste-text").value = ""; $("paste-dialog").showModal(); };
+$("paste-cancel").onclick = () => $("paste-dialog").close();
+$("paste-ok").onclick = () => { $("paste-dialog").close(); openText($("paste-text").value, "Pasted theme"); };
+let dragDepth = 0;
+addEventListener("dragenter", e => { if ([...e.dataTransfer.types].includes("Files")) { dragDepth++; $("drop").classList.add("show"); } });
+addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("drop").classList.remove("show"); } });
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", e => {
+  e.preventDefault(); dragDepth = 0; $("drop").classList.remove("show");
+  const f = e.dataTransfer.files[0]; if (f) f.text().then(t => openText(t, f.name));
+});
+
+/* ---- Sample files in the preview */
+function fillPreview() {
+  const files = [["folder", "Dives", "8 items", true], ["txt", "budget.txt", "50 bytes"], ["md", "field-notes-01.md", "15 bytes"],
+                 ["md", "field-notes-02.md", "15 bytes"], ["img", "great-white.jpg", "46.2 kB"], ["md", "field-notes-03.md", "15 bytes"],
+                 ["img", "hammerhead.png", "2.1 MB"], ["md", "plankton.md", "9 bytes"]];
+  const icon = t => t === "folder"
+    ? `<span class="mk-thumb" style="background:var(--accent-bg-color);border-radius:3px 3px 4px 4px"></span>`
+    : t === "img" ? `<span class="mk-thumb" style="background:linear-gradient(135deg,#0d2b45,#3f88a6)"></span>`
+    : `<span class="mk-thumb" style="background:color-mix(in srgb,currentColor 85%,transparent);width:18px;margin-left:2px;border-radius:2px 6px 2px 2px"></span>`;
+  $("mk-list").innerHTML = files.map(([t, n, s, sel], i) =>
+    `<div class="mk-file${sel ? " sel" : ""}${i === 3 ? " hover" : ""}${i % 2 ? " odd" : ""}">${icon(t)}<span>${n}</span><span class="meta">${s}</span><span class="meta">Today, 22:34</span><span class="star">☆</span></div>`).join("");
+  const pics = [["coral.jpg", "linear-gradient(160deg,#04161c,#1d6b74 60%,#7fe0e0)", "★★★★☆"], ["crab-taxi.jpg", "linear-gradient(#9fc6d8 55%,#d9c59b 55%)", ""],
+                ["jellyfish.jpg", "radial-gradient(circle at 50% 35%,#e9e9f2 0 18%,#181820 40%)", "★★★☆☆"], ["", "", ""], ["nautilus.jpg", "radial-gradient(circle at 50% 50%,#c9c3b5 0 30%,#3a3530 60%)", "★★★★★"], ["sharks.mp4", "repeating-linear-gradient(90deg,#222 0 6px,#556 6px 9px)", ""]];
+  $("mk-grid").innerHTML = pics.map(([n, bg, st], i) => i === 3
+    ? `<div class="mk-cell sel"><div class="mk-folder"></div>Sardine Run</div>`
+    : `<div class="mk-cell"><div class="pic" style="background:${bg}">${st ? `<span class="stars">${st}</span>` : ""}</div>${n}</div>`).join("");
+}
+
+buildPresets();
+buildGroups();
+fillPreview();
+const note = load();
+syncAll();
+if (note) toast(note);
+</script>
+</body>
+</html>
