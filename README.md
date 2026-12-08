@@ -11,7 +11,7 @@ Split panes with tabs, Miller columns, multi-file Quick Look, ratings and tags.
 
 <br>
 
-[![Website](https://img.shields.io/badge/website-mako-2a55b0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tommkotzu.github.io/mako/) [![Download](https://img.shields.io/badge/download-latest%20release-3584e4?style=for-the-badge&logo=github)](https://github.com/tommkotzu/mako/releases/latest) [![Flatpak](https://img.shields.io/badge/flatpak-any%20distro-4a90d9?style=for-the-badge&logo=flatpak&logoColor=white)](https://tommkotzu.github.io/mako-flatpak/mako.flatpakref)
+[![Website](https://img.shields.io/badge/website-mako-2a55b0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://tommkotzu.github.io/mako/) [![Download](https://img.shields.io/badge/download-latest%20release-3584e4?style=for-the-badge&logo=github)](https://github.com/tommkotzu/mako/releases/latest) [![Flatpak](https://img.shields.io/badge/flatpak-any%20distro-4a90d9?style=for-the-badge&logo=flatpak&logoColor=white)](https://tommkotzu.github.io/mako-flatpak/mako.flatpakref) [![Theme editor](https://img.shields.io/badge/theme-editor-9141ac?style=for-the-badge&logo=css&logoColor=white)](https://tommkotzu.github.io/mako/theme/)
 
 [![Downloads](https://img.shields.io/github/downloads/tommkotzu/mako/total?color=3584e4)](https://github.com/tommkotzu/mako/releases) [![Stars](https://img.shields.io/github/stars/tommkotzu/mako?color=e5a50a&logo=github)](https://github.com/tommkotzu/mako/stargazers) [![Based on Nautilus 50.5](https://img.shields.io/badge/based%20on-Nautilus%2050.5-4a86cf?logo=gnome&logoColor=white)](https://gitlab.gnome.org/GNOME/nautilus) [![GTK 4](https://img.shields.io/badge/GTK%204-libadwaita-62a0ea?logo=gtk&logoColor=white)](https://gtk.org) [![Ubuntu](https://img.shields.io/badge/Ubuntu-26.04-e95420?logo=ubuntu&logoColor=white)](#install) [![Arch](https://img.shields.io/badge/Arch-PKGBUILD-1793d1?logo=archlinux&logoColor=white)](#install) [![NixOS](https://img.shields.io/badge/NixOS-flake-5277c3?logo=nixos&logoColor=white)](#install) [![License: GPL-3.0](https://img.shields.io/github/license/tommkotzu/mako?color=blue)](LICENSE) [![Discussions](https://img.shields.io/badge/discussions-ask%20here-0969da?logo=github)](https://github.com/tommkotzu/mako/discussions)
 
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/1a1a578e-7426-485a-a1e6-026c1ab35ce3
 | **Ratings and tags** | Stored on the files, compatible with Dolphin |
 | **Jump to** | `Ctrl+E`: any folder, file, command or setting by name |
 | **Commands** | `F1`: every command and its key, all keys changeable |
-| **Look** | 14 colour themes and your own ([theme editor](https://tommkotzu.github.io/mako/theme/)), folder colours, see-through window |
+| **Look** | 14 colour themes, or make your own in the [online theme editor](https://tommkotzu.github.io/mako/theme/) and add it with Preferences → Appearance → Import Theme; folder colours, see-through window |
 
 ## Install
 
